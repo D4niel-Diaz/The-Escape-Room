@@ -163,6 +163,11 @@ export const HOTSPOTS: Hotspot[] = [
     puzzleId: "door-dial",
   },
 ];
+
+/** Quick lookup: HOTSPOTS_BY_ID["desk"] */
+export const HOTSPOTS_BY_ID = Object.fromEntries(
+  HOTSPOTS.map((h) => [h.id, h]),
+) as Record<HotspotId, Hotspot>;
 // ---------- Hints (in order) ----------
 export const HINTS: Hint[] = [
   { text: "The poster's corner is peeling. Look behind it.", doneWhen: { type: "clue", id: "desk-note" } },
