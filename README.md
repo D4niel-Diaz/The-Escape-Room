@@ -1,36 +1,54 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Blackout at Station 9 — Escape Room
 
-## Getting Started
+An interactive escape room built with **Next.js (App Router), React and TypeScript**.
+You wake up in a research lab during a power outage. Find clues, collect items, solve
+three connected puzzles and restore power before the oxygen runs out.
 
-First, run the development server:
+- **Repository:** https://github.com/D4niel-Diaz/The-Escape-Room
+- **Live demo:** _add your Vercel link here_
 
+## Getting started
+Requires **Node.js 22+**.
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev     # http://localhost:3000
+npm test        # unit tests for the game rules
+npm run lint
+npm run build   # production build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## How to play
+1. Click objects in the room to inspect them. Clues go into the journal.
+2. Locked objects (🔒) need something first.
+3. Click an inventory item to select it, then click an object to use it. Click ⓘ to inspect an item.
+4. Solve the puzzles and escape before the timer hits 00:00.
+5. Hints are limited (3) and cost 30 seconds each.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Features (requirements → implementation)
+| ID | Requirement | Where |
+|---|---|---|
+| ER-01 | Interactive environment | `components/game/Room.tsx`, `Hotspot.tsx`: 8 clickable objects, hidden clues |
+| ER-02 | 3+ interconnected puzzles | Keypad → Wire panel → Door dial (`components/puzzles/`) |
+| ER-03 | Inventory | `InventoryBar.tsx`: collect, inspect (ⓘ), select and use on objects |
+| ER-04 | Unlocking by prerequisites | `requires` in `game/data.ts`, enforced in `game/reducer.ts` |
+| ER-05 | Countdown timer | `hooks/useInterval.ts` + the `TICK` action, `Timer.tsx` |
+| ER-06 | Limited hints | 3 hints that follow your progress, −30s each (`USE_HINT`, `getNextHint`) |
+| ER-07 | Dynamic feedback | Toasts, dialog shake on wrong answers, the room lights up when power returns |
+| ER-08 | Win / lose | Escape through the door dial / the timer hits 0 → `EndScreen.tsx` |
+| ER-09 | Save / restore / restart | Autosave + Continue, manual Save/Load, Restart with confirmation (`game/storage.ts`) |
+| ER-10 | Custom components | `Keypad`, `WirePanel`, `CodeDial` |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Design decisions
+_Write these in your own words:_
+- **Theme and colors:** dark "power outage" palette with a red emergency light that turns green when power returns; amber for clues so they stand out.
+- **Layout:** room in the center, inventory below, journal on the right (stacks below on mobile).
+- **Click-to-connect wires instead of drag-and-drop:** works the same with touch, mouse and keyboard, and needs no extra library.
+- **Feedback:** every action gets a toast, so the player always knows why something did or didn't work.
 
-## Learn More
+## Documentation
+- [Architecture & component structure](docs/ARCHITECTURE.md)
+- [Testing approach & edge cases](docs/TESTING.md)
+- [AI utilization log](docs/AI_LOG.md)
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Known limitations & improvements
+See [TESTING.md § 3](docs/TESTING.md).
