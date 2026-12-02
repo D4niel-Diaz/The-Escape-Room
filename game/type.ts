@@ -1,0 +1,111 @@
+// ---------- IDs ----------
+
+export type ItemId = "uv-flashlight" | "fuse";
+export type ClueId = "desk-note" | "plaque-year" | "wire-order" | "door-code";
+export type PuzzleId = "keypad" | "wires" | "door-dial";
+export type FlagId = "power-on";
+export type HotspotId =
+  | "poster"
+  | "plaque"
+  | "desk"
+  | "wall"
+  | "cabinet"
+  | "fuse-box"
+  | "terminal"
+  | "door";
+
+
+  // ---------- Rules ----------
+/** A prerequisite. Something must be true before the player can interact. */
+export type Condition =
+  | { type: "clue"; id: ClueId }
+  | { type: "puzzle"; id: PuzzleId }
+  | { type: "flag"; id: FlagId };
+
+/** What the player receives. */
+export interface Reward {
+  items?: ItemId[];
+  clues?: ClueId[];
+  flags?: FlagId[];
+}
+
+// ---------- Static game content ----------
+export interface Item {
+  id: ItemId;
+  name: string;
+  icon: string;
+  description: string;
+}
+
+export interface Clue {
+  id: ClueId;
+  title: string;
+  text: string;
+}
+
+export type PuzzleKind = "keypad" | "wires" | "dial";
+
+export interface Puzzle {
+  id: PuzzleId;
+  title: string;
+  kind: PuzzleKind;
+    answer: string;
+  reward: Reward;
+  successMessage: string;
+  winsGame?: boolean;
+}
+
+export interface Hotspot {
+  id: HotspotId;
+  name: string;
+  icon: string;
+  position: { x: number; y: number }; // percent, 0–100
+  description: string;
+  requires?: Condition[];   // all must be true to interact
+  lockedMessage?: string;
+  reveals?: Reward;         // given once, the first time you inspect it
+  puzzleId?: PuzzleId;      // opens this puzzle
+  acceptsItem?: {           // what happens when an item is used on it
+    itemId: ItemId;
+    consume: boolean;
+    reward: Reward;
+    message: string;
+  };
+}
+
+// ---------- Runtime state ----------
+export type GameStatus = "idle" | "playing" | "won" | "lost";
+export type FeedbackType = "success" | "error" | "info";
+
+export interface Feedback {
+  id: number; // goes up each time, so the UI knows it's a NEW message
+  type: FeedbackType;
+  message: string;
+}
+
+export interface GameState {
+  status: GameStatus;
+  timeLeft: number;           // seconds
+  inventory: ItemId[];
+  selectedItem: ItemId | null;
+  clues: ClueId[];
+  solvedPuzzles: PuzzleId[];
+  flags: FlagId[];
+  inspected: HotspotId[];     // one-time rewards already collected
+  usedOn: HotspotId[];        // where an item was already used
+  hintsUsed: number;
+  revealedHints: string[];
+  wrongAttempts: number;
+feedback: Feedback | null;
+}
+// ---------- Actions ----------
+export type GameAction =
+  | { type: "START" }
+  | { type: "INSPECT"; hotspotId: HotspotId }
+  | { type: "SELECT_ITEM"; itemId: ItemId }
+  | { type: "USE_ITEM_ON"; hotspotId: HotspotId }
+  | { type: "SUBMIT_PUZZLE"; puzzleId: PuzzleId; answer: string }
+  | { type: "USE_HINT" }
+  | { type: "TICK" }
+  | { type: "LOAD"; state: GameState }
+  | { type: "RESTART" };
