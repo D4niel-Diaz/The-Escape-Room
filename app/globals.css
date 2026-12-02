@@ -128,3 +128,15 @@
     @apply font-sans;
   }
 }
+/* ---------- Game animations ---------- */
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-8px); }
+  40%, 80% { transform: translateX(8px); }
+}
+/* !important: dialogs already have an open animation that would win otherwise */
+.animate-shake { animation: shake 0.4s ease-in-out !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
