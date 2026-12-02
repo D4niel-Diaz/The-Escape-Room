@@ -1,5 +1,4 @@
 // ---------- IDs ----------
-
 export type ItemId = "uv-flashlight" | "fuse";
 export type ClueId = "desk-note" | "plaque-year" | "wire-order" | "door-code";
 export type PuzzleId = "keypad" | "wires" | "door-dial";
@@ -13,7 +12,6 @@ export type HotspotId =
   | "fuse-box"
   | "terminal"
   | "door";
-
 
   // ---------- Rules ----------
 /** A prerequisite. Something must be true before the player can interact. */
@@ -71,6 +69,17 @@ export interface Hotspot {
     reward: Reward;
     message: string;
   };
+}
+
+/**
+ * A hint the player can ask for. The game shows the first hint whose
+ * `requires` are all met and whose `doneWhen` is not met yet,
+ * so hints follow the player's progress.
+ */
+export interface Hint {
+  text: string;
+  requires?: Condition[]; // only offer this hint once these are all true
+  doneWhen: Condition;    // stop offering it once this is true
 }
 
 // ---------- Runtime state ----------

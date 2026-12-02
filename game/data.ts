@@ -1,0 +1,175 @@
+// game/data.ts
+import type {
+  Clue, ClueId, Hint, Hotspot, HotspotId, Item, ItemId, Puzzle, PuzzleId,
+} from "./type";
+// ---------- Settings ----------
+export const GAME_DURATION = 15 * 60; // seconds
+export const MAX_HINTS = 3;
+export const HINT_PENALTY = 30;       // seconds per hint
+export const LOW_TIME_WARNING = 2 * 60;
+
+// ---------- Items ----------
+export const ITEMS: Record<ItemId, Item> = {
+  "uv-flashlight": {
+    id: "uv-flashlight",
+    name: "UV Flashlight",
+    icon: "🔦",
+    description: "A small ultraviolet torch. It shows invisible ink.",
+  },
+  fuse: {
+    id: "fuse",
+    name: "Spare Fuse",
+    icon: "🔌",
+    description: "A 30A replacement fuse. It's still in good condition.",
+  },
+};
+
+// ---------- Clues ----------
+export const CLUES: Record<ClueId, Clue> = {
+  "desk-note": {
+    id: "desk-note",
+    title: "Sticky note",
+    text: "\"Desk code = the year this station was founded.\"",
+  },
+  "plaque-year": {
+    id: "plaque-year",
+    title: "Brass plaque",
+    text: "\"Research Station 9 — Founded 1987\"",
+  },
+  "wire-order": {
+    id: "wire-order",
+    title: "Invisible ink on the wall",
+    text: "RED → 3   ·   BLUE → 1   ·   YELLOW → 2",
+  },
+  "door-code": {
+    id: "door-code",
+    title: "Terminal message",
+    text: "EMERGENCY OVERRIDE CODE: 4 - 0 - 7",
+  },
+};
+
+
+// ---------- Puzzles ----------
+export const PUZZLES: Record<PuzzleId, Puzzle> = {
+  keypad: {
+    id: "keypad",
+    title: "Desk Keypad",
+    kind: "keypad",
+answer: "1987",
+    reward: { items: ["uv-flashlight"] },
+    successMessage: "The drawer clicks open. You found a UV flashlight!",
+  },
+  wires: {
+    id: "wires",
+    title: "Cabinet Wiring Panel",
+    kind: "wires",
+    answer: "red-3,blue-1,yellow-2", // the format the WirePanel will produce
+    reward: { items: ["fuse"] },
+    successMessage: "Sparks fly and the cabinet opens. You found a spare fuse!",
+  },
+  "door-dial": {
+    id: "door-dial",
+    title: "Door Override Dial",
+    kind: "dial",
+    answer: "407",
+    reward: {},
+    successMessage: "The door hisses open. You're free!",
+    winsGame: true,
+  },
+};
+
+// ---------- Hotspots ----------
+export const HOTSPOTS: Hotspot[] = [
+  {
+    id: "poster",
+    name: "Old Poster",
+    icon: "🖼️",
+    position: { x: 14, y: 28 },
+    description: "A faded safety poster. One corner is peeling. Behind it you find a sticky note.",
+    reveals: { clues: ["desk-note"] },
+  },
+  {
+    id: "plaque",
+    name: "Brass Plaque",
+    icon: "🏷️",
+    position: { x: 38, y: 18 },
+    description: "A dusty plaque is screwed into the wall.",
+    reveals: { clues: ["plaque-year"] },
+  },
+  {
+    id: "desk",
+    name: "Locked Desk",
+    icon: "🗄️",
+    position: { x: 22, y: 72 },
+    description: "The top drawer has a 4-digit keypad lock.",
+    requires: [{ type: "clue", id: "desk-note" }],
+    lockedMessage: "A keypad lock. You have no idea what the code is… yet.",
+    puzzleId: "keypad",
+  },
+  {
+    id: "wall",
+    name: "Clean Wall",
+    icon: "🧱",
+    position: { x: 62, y: 30 },
+    description: "This part of the wall is suspiciously clean, as if someone wrote on it and wiped it.",
+    acceptsItem: {
+      itemId: "uv-flashlight",
+      consume: false,
+      reward: { clues: ["wire-order"] },
+      message: "Glowing letters appear under the UV light!",
+    },
+  },
+  {
+    id: "cabinet",
+    name: "Wiring Cabinet",
+    icon: "🧰",
+    position: { x: 50, y: 70 },
+    description: "Three loose wires and three numbered terminals.",
+    requires: [{ type: "clue", id: "wire-order" }],
+    lockedMessage: "Loose wires everywhere. Connecting them randomly could be dangerous.",
+    puzzleId: "wires",
+  },
+  {
+    id: "fuse-box",
+    name: "Fuse Box",
+    icon: "⚡",
+    position: { x: 78, y: 62 },
+    description: "The main fuse is burnt out. The station has no power.",
+    acceptsItem: {
+      itemId: "fuse",
+      consume: true,
+      reward: { flags: ["power-on"] },
+      message: "You replace the fuse. The lights flicker on!",
+    },
+  },
+  {
+    id: "terminal",
+    name: "Computer Terminal",
+    icon: "🖥️",
+    position: { x: 84, y: 30 },
+    description: "The terminal boots up and shows a message.",
+    requires: [{ type: "flag", id: "power-on" }],
+    lockedMessage: "The screen is dead. There's no power.",
+    reveals: { clues: ["door-code"] },
+  },
+  {
+    id: "door",
+    name: "Exit Door",
+    icon: "🚪",
+    position: { x: 92, y: 78 },
+    description: "A heavy blast door with a 3-digit override dial.",
+    requires: [{ type: "flag", id: "power-on" }],
+    lockedMessage: "The door panel is dark. It needs power.",
+    puzzleId: "door-dial",
+  },
+];
+// ---------- Hints (in order) ----------
+export const HINTS: Hint[] = [
+  { text: "The poster's corner is peeling. Look behind it.", doneWhen: { type: "clue", id: "desk-note" } },
+  { text: "The note mentions a year. Check the plaque, then the desk.", doneWhen: { type: "puzzle", id: "keypad" } },
+  { text: "Select the UV flashlight, then click the clean wall.", doneWhen: { type: "clue", id: "wire-order" } },
+  { text: "Match each wire color to the number written on the wall.", doneWhen: { type: "puzzle", id: "wires" } },
+  { text: "Select the fuse, then click the fuse box.", doneWhen: { type: "flag", id: "power-on" } },
+{ text: "Now that there's power, check the terminal.", doneWhen: { type: "clue", id: "door-code" } },
+  { text: "Enter the override code on the exit door.", doneWhen: { type: "puzzle", id: "door-dial" } },
+];
