@@ -70,7 +70,7 @@ answer: "1987",
   },
   "door-switches": {
     id: "door-switches",
-    title: "Door Override Dial",
+    title: "Door Override Switches",
     kind: "switches",
     answer: "1011", // UP DOWN UP UP (1 = up)
     reward: {},
@@ -165,7 +165,7 @@ export const HOTSPOTS: Hotspot[] = [
       {
         type: "clue",
         id: "door-code",
-        message: "The dial lights up, but you don't know the override code. Maybe a computer shows it.",
+        message: "The switch panel lights up, but you don't know the override code. Maybe a computer shows it.",
       },
     ],
     lockedMessage: "The door panel is dark. It needs power.",

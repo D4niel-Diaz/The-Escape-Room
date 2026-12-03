@@ -34,7 +34,7 @@ export function SwitchPanel({ count, onSubmit }: SwitchPanelProps) {
               aria-checked={on}
               aria-label={`Switch ${i + 1}, ${on ? "up" : "down"}`}
               onClick={() => toggle(i)}
-              className="focus-ring relative h-24 w-12 rounded-sm bg-station p-1.5 ring-1 ring-line"
+              className="focus-ring relative flex h-24 w-12 flex-col rounded-sm bg-station p-1.5 ring-1 ring-line"
             >
               <span
                 aria-hidden
