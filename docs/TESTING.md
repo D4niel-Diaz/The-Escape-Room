@@ -15,8 +15,6 @@
 
 **Why test the reducer?** All rules live in one pure function, so testing it covers the important logic quickly.
 
-## 2. Manual test checklist
-Tick each one after trying it yourself. All 22 were run in the browser on 3 Dec 2026 (375 px phone emulation for #18, real Tab / Enter / Esc keys for #19 and #22).
 
 | # | Scenario | Expected | ✓ |
 |---|---|---|---|
@@ -45,8 +43,6 @@ Tick each one after trying it yourself. All 22 were run in the browser on 3 Dec 
 
 ## 3. Known limitations / future improvements
 - Only one room; could add more rooms with navigation
-- Saves live in localStorage, so a player who edits a save with *valid* ids (e.g. gives themselves the fuse) can skip ahead. Without a server this can't be fully prevented; invalid or impossible values are rejected.
-- Closing the tab doesn't pause the game: time away is subtracted on Continue (by design)
-- The timer keeps running while a dialog is open (adds pressure, by design)
+- Closing the tab doesn't pause the game: time away is subtracted on Continue
 - No sound effects
 - Only the game rules have automated tests; no UI tests yet (could add React Testing Library or Playwright)
