@@ -5,9 +5,9 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 const WIRES = [
-  { color: "red", className: "bg-red-500" },
-  { color: "blue", className: "bg-blue-500" },
-  { color: "yellow", className: "bg-yellow-400" },
+  { color: "red", className: "bg-wire-red" },
+  { color: "blue", className: "bg-wire-blue" },
+  { color: "yellow", className: "bg-wire-yellow" },
 ] as const;
 const TERMINALS = [1, 2, 3];
 
@@ -47,15 +47,15 @@ export function WirePanel({ onSubmit }: WirePanelProps) {
       </p>
       <div className="grid grid-cols-2 gap-6">
         <div className="space-y-2">
-          <p className="text-xs text-muted-foreground uppercase">Wires</p>
+          <p className="tag text-muted-foreground">Wires</p>
           {WIRES.map((w) => (
             <button
               key={w.color}
               onClick={() => setSelectedWire(w.color)}
               aria-pressed={selectedWire === w.color}
               className={cn(
-                "flex h-11 w-full cursor-pointer items-center gap-2 rounded-md border px-3 text-sm capitalize transition",
-                selectedWire === w.color && "ring-2 ring-primary",
+                "flex h-11 w-full cursor-pointer items-center gap-2 rounded-tile border px-3 text-sm capitalize transition",
+                selectedWire === w.color && "border-lamp bg-lamp/15 ring-2 ring-lamp",
               )}
             >
               <span className={cn("size-4 rounded-full", w.className)} />
@@ -67,7 +67,7 @@ export function WirePanel({ onSubmit }: WirePanelProps) {
           ))}
         </div>
         <div className="space-y-2">
-          <p className="text-xs text-muted-foreground uppercase">Terminals</p>
+          <p className="tag text-muted-foreground">Terminals</p>
           {TERMINALS.map((t) => {
             const wire = wireOn(t);
             return (
@@ -76,7 +76,7 @@ export function WirePanel({ onSubmit }: WirePanelProps) {
                 onClick={() => connect(t)}
                 disabled={!selectedWire}
                 aria-label={`Terminal ${t}${wire ? `, connected to ${wire.color}` : ""}`}
-                className="flex h-11 w-full items-center justify-between rounded-md border px-3 font-mono transition enabled:cursor-pointer enabled:hover:bg-accent disabled:opacity-60"
+                className="flex h-11 w-full items-center justify-between rounded-tile border px-3 font-display font-semibold tabular-nums transition enabled:cursor-pointer enabled:hover:bg-accent disabled:opacity-60"
               >
                 #{t}
                 <span className={cn("size-4 rounded-full border", wire?.className)} />

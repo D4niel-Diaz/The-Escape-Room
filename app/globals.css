@@ -1,15 +1,15 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+/* Design tokens shared by every screen (colours, fonts, radius, shadows, surfaces). */
+@import "./theme.css";
 
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-sans);
   --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-sans);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -48,81 +48,15 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-:root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
-}
-
-.dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
-}
+/* Colour values live in theme.css (mapped onto the Station 9 tokens). */
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground;
+    /* font-sans goes on body: next/font defines --font-geist-sans on <body>, not <html> */
+    @apply bg-background text-foreground font-sans;
   }
   html {
     @apply font-sans;
@@ -137,6 +71,117 @@
 /* !important: dialogs already have an open animation that would win otherwise */
 .animate-shake { animation: shake 0.4s ease-in-out !important; }
 
+/* ============================================================
+   Entry flow (loading screen + landing page) animations.
+   Palette, .entry-bg and .start-button live in theme.css.
+   ============================================================ */
+
+/* Keeps the scrollbar space reserved, so screens don't jump sideways. */
+html { scrollbar-gutter: stable; }
+
+/* Staggered entrance: set --rise-delay on each element. */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: none; }
+}
+.rise { animation: rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: var(--rise-delay, 0ms); }
+
+/* Clue cards bob gently (uses `translate`, so it never fights `rotate`). */
+@keyframes float {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -6px; }
+}
+.float { animation: float 6s ease-in-out infinite; animation-delay: var(--float-delay, 0s); }
+
+/* The red string between clues draws itself in. Needs pathLength="1". */
+@keyframes draw { to { stroke-dashoffset: 0; } }
+.string-draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1.4s ease-out 0.7s forwards; }
+
+/* Loader: a combination dial that "cracks the safe" back and forth. */
+@keyframes dial-crack {
+  0% { rotate: 0deg; }
+  30% { rotate: 140deg; }
+  55% { rotate: 60deg; }
+  80% { rotate: 230deg; }
+  100% { rotate: 360deg; }
+}
+.dial-crack { animation: dial-crack 3.2s cubic-bezier(0.6, 0, 0.3, 1) infinite; transform-box: fill-box; transform-origin: center; }
+
+@keyframes glow-pulse { 50% { opacity: 0.4; } }
+.glow-pulse { animation: glow-pulse 1.6s ease-in-out infinite; }
+
+@keyframes blink { 50% { opacity: 0.25; } }
+.blink { animation: blink 1.2s steps(2, jump-none) infinite; }
+
+/* ============================================================
+   Game screen
+   ============================================================ */
+
+/* START GAME → room: same background, the content fades in (no flash). */
+@keyframes screen-in { from { opacity: 0; } }
+.screen-enter { animation: screen-in 320ms var(--ease-snappy) both; }
+
+/* Room objects: invisible buttons over the room picture (RoomScene draws the art).
+   Hover and keyboard focus light the object up with a warm lamp outline + glow. */
+.room-object {
+  position: absolute;
+  display: block;
+  cursor: pointer;
+  border-radius: var(--radius-tile);
+  -webkit-tap-highlight-color: transparent;
+  transition: box-shadow 180ms ease, outline-color 180ms ease, background-color 180ms ease;
+  outline: 2px solid transparent;
+  outline-offset: 3px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .room-object:hover {
+    outline-color: rgb(246 160 77 / 0.9);
+    background-color: rgb(246 160 77 / 0.06);
+    box-shadow: 0 0 24px rgb(246 160 77 / 0.35);
+  }
+}
+.room-object:active { background-color: rgb(246 160 77 / 0.12); }
+/* While an item is selected, every object is a target. */
+.room-object[data-targeting] { cursor: crosshair; outline: 2px dashed rgb(246 160 77 / 0.6); }
+.room-object:focus-visible {
+  outline: 3px solid var(--color-lamp);
+  box-shadow: 0 0 24px rgb(246 160 77 / 0.35);
+}
+/* Name tags scale with the room (it is a size container), so they keep their spacing at any width. */
+.room-tag {
+  padding: 0.45em 0.9em;
+  font-size: clamp(8px, 1.05cqw, 11px);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* Badges on the object's top-right corner, sized to the room. */
+.room-badge {
+  top: 0;
+  right: 0;
+  width: clamp(14px, 2.6cqw, 28px);
+  height: clamp(14px, 2.6cqw, 28px);
+  transform: translate(40%, -40%);
+}
+.room-badge svg { width: 58%; height: 58%; }
+/* A narrow room has no space for name tags: the tooltip still names each object on hover/focus. */
+@container (max-width: 600px) {
+  .room-tag { display: none; }
+}
+
+/* Emergency light: a slow red beacon while the power is out. */
+@keyframes beacon { 50% { opacity: 0.35; } }
+.beacon { animation: beacon 2.4s ease-in-out infinite; }
+
+/* ---------- Reduced motion: no movement, no long delays ---------- */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+  }
 }

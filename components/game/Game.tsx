@@ -1,5 +1,6 @@
 // components/game/Game.tsx
 "use client";
+import { EntryFlow } from "@/components/entry/EntryFlow";
 import { useGame } from "@/game/GameContext";
 import { EndScreen } from "./EndScreen";
 import { FeedbackToaster } from "./FeedbackToaster";
@@ -7,35 +8,44 @@ import { GameMenu } from "./GameMenu";
 import { InventoryBar } from "./InventoryBar";
 import { Journal } from "./Journal";
 import { Room } from "./Room";
-import { StartScreen } from "./StartScreen";
 import { Timer } from "./Timer";
 
-/** Top-level screen switcher: start → playing → end. */
+/** Top-level screen switcher: loading → landing → playing → end. */
 export function Game() {
   const { state } = useGame();
 
-  if (state.status === "idle") return <StartScreen />;
+  // Loading screen, then the landing page with START GAME.
+  if (state.status === "idle") return <EntryFlow />;
 
+  // Same background, width and side margins as the landing page; the content fades in.
   return (
-    <div className="mx-auto flex min-h-dvh max-w-6xl flex-col gap-4 p-4">
+    <main className="entry-bg relative min-h-dvh overflow-hidden text-paper">
       <FeedbackToaster />
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-lg font-bold tracking-tight">Station 9</h1>
-        <div className="flex flex-wrap items-center gap-4">
+      <div className="screen-enter mx-auto flex max-w-6xl flex-col gap-6 px-4 pt-8 pb-14 sm:px-6">
+        <header className="grid items-end gap-x-8 gap-y-5 lg:grid-cols-[1fr_auto_1fr]">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.3em] text-lamp">Emergency protocol · Lab B</p>
+            <h1 className="mt-2 font-display text-4xl font-bold leading-none sm:text-5xl">
+              Station <span className="text-lamp">9</span>
+            </h1>
+          </div>
           <Timer />
-          <GameMenu />
-        </div>
-      </header>
+          <div className="lg:justify-self-end">
+            <GameMenu />
+          </div>
+        </header>
 
-      <div className="grid gap-4 lg:grid-cols-[1fr_300px]">
-        <div className="space-y-4">
-          <Room />
-          <InventoryBar />
+        {/* Clue board stays on the right from tablet width up; it only stacks below on phones. */}
+        <div className="grid gap-6 md:grid-cols-[1fr_280px] lg:grid-cols-[1fr_320px]">
+          <div className="flex flex-col gap-6">
+            <Room />
+            <InventoryBar />
+          </div>
+          <Journal />
         </div>
-        <Journal />
       </div>
 
       {(state.status === "won" || state.status === "lost") && <EndScreen />}
-    </div>
+    </main>
   );
 }

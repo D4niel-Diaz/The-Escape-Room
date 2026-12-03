@@ -1,12 +1,15 @@
 // components/game/HotspotDialog.tsx
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { Check } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { PuzzleRenderer } from "@/components/puzzles/PuzzleRenderer";
 import { CLUES, HOTSPOTS_BY_ID, PUZZLES } from "@/game/data";
 import { useGame } from "@/game/GameContext";
 import type { HotspotId } from "@/game/type";
 import { cn } from "@/lib/utils";
+import { ObjectArt } from "./illustrations";
+import { MemoCard } from "./MemoCard";
 
 interface HotspotDialogProps {
   hotspotId: HotspotId | null;
@@ -36,28 +39,37 @@ export function HotspotDialog({ hotspotId, onClose }: HotspotDialogProps) {
 
   return (
     <Dialog open={hotspot !== null} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className={cn("sm:max-w-md", shake && "animate-shake")}>
+      <DialogContent className={cn("gap-5 rounded-card p-5 ring-night-700 sm:max-w-md", shake && "animate-shake")}>
         {hotspot && (
           <>
-            <DialogHeader>
-              <DialogTitle>
-                <span aria-hidden className="mr-2">{hotspot.icon}</span>
-                {puzzle?.title ?? hotspot.name}
-              </DialogTitle>
-              <DialogDescription>{hotspot.description}</DialogDescription>
+            <DialogHeader className="flex-row items-center gap-4 pr-8">
+              <span className="flex size-16 shrink-0 items-center justify-center rounded-tile bg-night-800 p-2 ring-1 ring-night-700">
+                <ObjectArt
+                  id={hotspot.id}
+                  powerOn={state.flags.includes("power-on")}
+                  solved={solved}
+                  used={state.usedOn.includes(hotspot.id)}
+                />
+              </span>
+              <div className="flex flex-col gap-1.5">
+                <DialogTitle className="font-display text-xl font-semibold leading-tight">
+                  {puzzle?.title ?? hotspot.name}
+                </DialogTitle>
+                <DialogDescription className="leading-relaxed text-night-300">{hotspot.description}</DialogDescription>
+              </div>
             </DialogHeader>
 
             {foundClues.map((id) => (
-              <div key={id} className="rounded-md border border-amber-500/40 bg-amber-500/10 p-3 text-sm">
-                <p className="font-medium text-amber-400">{CLUES[id].title}</p>
-                <p className="font-mono">{CLUES[id].text}</p>
-              </div>
+              <MemoCard key={id} clue={CLUES[id]} tilt={-1} className="mx-1 mt-2" />
             ))}
 
             {puzzle &&
               (solved ? (
-                <p className="rounded-md bg-emerald-500/10 p-3 text-sm text-emerald-400">
-                  ✅ Solved — {puzzle.successMessage}
+                <p className="flex items-start gap-2 rounded-tile bg-leaf/15 p-3 text-sm leading-relaxed ring-1 ring-leaf/40">
+                  <Check aria-hidden className="mt-0.5 size-4 shrink-0 text-leaf" />
+                  <span>
+                    <span className="font-semibold text-leaf">Solved.</span> {puzzle.successMessage}
+                  </span>
                 </p>
               ) : (
                 <PuzzleRenderer

@@ -26,7 +26,7 @@ export function Keypad({ length, onSubmit }: KeypadProps) {
       <div
         aria-live="polite"
         aria-label={`Entered ${code.length} of ${length} digits`}
-        className="rounded-md border bg-black/60 py-3 text-center font-mono text-2xl tracking-[0.5em] text-emerald-400"
+        className="rounded-tile bg-night-950 py-3 text-center font-display text-3xl font-semibold tracking-[0.5em] text-lamp tabular-nums ring-1 ring-night-700"
       >
         {code.padEnd(length, "•")}
       </div>

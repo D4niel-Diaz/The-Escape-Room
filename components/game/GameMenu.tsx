@@ -14,11 +14,10 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { Button } from "@/components/ui/button";
 import { HINT_PENALTY, MAX_HINTS } from "@/game/data";
 import { useGame } from "@/game/GameContext";
 
-/** Hint, Save, Load and Restart buttons. */
+/** Hint, Save, Load (outlined pills) and a quieter Restart. */
 export function GameMenu() {
   const { state, dispatch, saveManually, loadManualSave } = useGame();
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -31,54 +30,63 @@ export function GameMenu() {
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <Button
-        variant="outline"
-        size="sm"
+      <button
+        type="button"
+        className="chip"
         disabled={hintsLeft === 0}
         title={`Costs ${HINT_PENALTY} seconds`}
+        aria-label={`Use a hint, ${hintsLeft} left, costs ${HINT_PENALTY} seconds`}
         onClick={() => dispatch({ type: "USE_HINT" })}
       >
-        <Lightbulb /> Hint ({hintsLeft})
-      </Button>
+        <Lightbulb aria-hidden />
+        Hint
+        <span className="font-display font-semibold tabular-nums text-paper">{hintsLeft}</span>
+      </button>
 
-      <Button
-        variant="outline"
-        size="sm"
+      <button
+        type="button"
+        className="chip"
         aria-label="Save game"
         onClick={() =>
           saveManually() ? toast.success("Game saved.") : toast.error("Could not save (storage blocked?).")
         }
       >
-        <Save /> <span className="hidden sm:inline">Save</span>
-      </Button>
+        <Save aria-hidden /> Save
+      </button>
 
-      <Button
-        variant="outline"
-        size="sm"
+      <button
+        type="button"
+        className="chip"
         aria-label="Load saved game"
-        onClick={() =>
-          loadManualSave() ? toast.success("Save loaded.") : toast.error("No saved game found.")
-        }
+        onClick={() => (loadManualSave() ? toast.success("Save loaded.") : toast.error("No saved game found."))}
       >
-        <Upload /> <span className="hidden sm:inline">Load</span>
-      </Button>
+        <Upload aria-hidden /> Load
+      </button>
 
       <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
         <AlertDialogTrigger
-          render={<Button variant="destructive" size="sm" aria-label="Restart game" />}
+          render={
+            <button
+              type="button"
+              aria-label="Restart game"
+              className="focus-ring inline-flex min-h-10 items-center gap-1.5 rounded-full px-3 text-sm text-night-300 transition-colors hover:text-paper"
+            />
+          }
         >
-          <RotateCcw /> <span className="hidden sm:inline">Restart</span>
+          <RotateCcw aria-hidden className="size-4" /> Restart
         </AlertDialogTrigger>
-        <AlertDialogContent>
+        <AlertDialogContent className="rounded-card ring-night-700">
           <AlertDialogHeader>
-            <AlertDialogTitle>Restart the mission?</AlertDialogTitle>
-            <AlertDialogDescription>
+            <AlertDialogTitle className="font-display text-xl font-semibold">Restart the mission?</AlertDialogTitle>
+            <AlertDialogDescription className="text-night-300">
               Your current progress will be lost (your manual save stays).
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={restart}>Restart</AlertDialogAction>
+          <AlertDialogFooter className="rounded-b-card">
+            <AlertDialogCancel className="h-10 px-4">Keep playing</AlertDialogCancel>
+            <AlertDialogAction className="h-10 bg-coral px-4 text-night-950 hover:bg-coral/85" onClick={restart}>
+              Restart
+            </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

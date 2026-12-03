@@ -2,66 +2,92 @@
 "use client";
 import { useState } from "react";
 import { Info } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { ITEMS } from "@/game/data";
 import { useGame } from "@/game/GameContext";
 import type { ItemId } from "@/game/type";
 import { cn } from "@/lib/utils";
+import { ItemArt } from "./illustrations";
 
-/** Collected items. Click to select (then click an object), ⓘ to inspect. */
+const POCKETS = Object.keys(ITEMS).length;
+
+/** Collected items. Click a tile to select it (then click an object), (i) to inspect. */
 export function InventoryBar() {
   const { state, dispatch } = useGame();
   const [inspecting, setInspecting] = useState<ItemId | null>(null);
   const item = inspecting ? ITEMS[inspecting] : null;
 
   return (
-    <section aria-label="Inventory" className="rounded-xl border bg-card p-3">
-      <div className="mb-2 flex items-center justify-between">
-        <h2 className="text-sm font-semibold">Inventory</h2>
-        {state.selectedItem && (
-          <p className="text-xs text-primary">Using {ITEMS[state.selectedItem].name}: click an object</p>
-        )}
+    <section aria-labelledby="inventory-title" className="surface-card p-5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 id="inventory-title" className="font-display text-lg font-semibold">
+          Inventory
+        </h2>
+        <p aria-live="polite" className={cn("tag", state.selectedItem ? "text-lamp" : "text-night-300")}>
+          {state.selectedItem
+            ? `In hand: ${ITEMS[state.selectedItem].name} · pick an object`
+            : state.inventory.length > 0 && "Select an item, then an object"}
+        </p>
       </div>
 
       {state.inventory.length === 0 ? (
-        <p className="text-sm text-muted-foreground">Empty. Search the room.</p>
+        <div className="mt-4 flex items-center gap-4">
+          <div aria-hidden className="flex gap-2">
+            {Array.from({ length: POCKETS }, (_, i) => (
+              <span key={i} className="size-14 rounded-tile border-2 border-dashed border-night-700" />
+            ))}
+          </div>
+          <p className="text-sm leading-relaxed text-night-300">Your pockets are empty.</p>
+        </div>
       ) : (
-        <ul className="flex flex-wrap gap-2">
-          {state.inventory.map((id) => (
-            <li key={id} className="flex items-center">
-              <button
-                onClick={() => dispatch({ type: "SELECT_ITEM", itemId: id })}
-                aria-pressed={state.selectedItem === id}
-                className={cn(
-                  "flex h-11 cursor-pointer items-center gap-2 rounded-l-md border px-3 text-sm transition hover:bg-accent",
-                  state.selectedItem === id && "border-primary bg-primary/15 ring-2 ring-primary",
-                )}
-              >
-                <span aria-hidden>{ITEMS[id].icon}</span>
-                {ITEMS[id].name}
-              </button>
-              <Button
-                variant="outline"
-                className="h-11 w-11 rounded-l-none border-l-0"
-                aria-label={`Inspect ${ITEMS[id].name}`}
-                onClick={() => setInspecting(id)}
-              >
-                <Info />
-              </Button>
-            </li>
-          ))}
+        <ul className="mt-4 flex flex-wrap gap-3">
+          {state.inventory.map((id) => {
+            const selected = state.selectedItem === id;
+            return (
+              <li key={id} className="flex">
+                <button
+                  type="button"
+                  onClick={() => dispatch({ type: "SELECT_ITEM", itemId: id })}
+                  aria-pressed={selected}
+                  className={cn(
+                    "focus-ring relative z-0 flex items-center gap-3 rounded-l-tile bg-night-800 py-2 pr-4 pl-2 text-left ring-1 ring-night-700 transition-[box-shadow,background-color,transform] duration-150 active:scale-[0.97]",
+                    selected ? "z-10 bg-lamp/15 ring-2 ring-lamp" : "hover:ring-night-300",
+                  )}
+                >
+                  <span className="flex size-12 items-center justify-center rounded-[0.625rem] bg-night-950/60 p-1.5">
+                    <ItemArt id={id} />
+                  </span>
+                  <span>
+                    <span className="block font-display text-base font-semibold leading-tight">{ITEMS[id].name}</span>
+                    <span className={cn("tag mt-1 block", selected ? "text-lamp" : "text-night-300")}>
+                      {selected ? "In hand" : "Use"}
+                    </span>
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  aria-label={`Inspect ${ITEMS[id].name}`}
+                  onClick={() => setInspecting(id)}
+                  className="focus-ring -ml-px flex w-11 items-center justify-center rounded-r-tile bg-night-800 text-night-300 ring-1 ring-night-700 transition-colors hover:text-paper"
+                >
+                  <Info aria-hidden className="size-4 text-lamp" />
+                </button>
+              </li>
+            );
+          })}
         </ul>
       )}
 
       {/* Inspect dialog */}
       <Dialog open={item !== null} onOpenChange={(open) => !open && setInspecting(null)}>
-        <DialogContent>
+        <DialogContent className="rounded-card ring-night-700">
           {item && (
-            <DialogHeader>
-              <div className="mb-2 text-5xl">{item.icon}</div>
-              <DialogTitle>{item.name}</DialogTitle>
-              <DialogDescription>{item.description}</DialogDescription>
+            <DialogHeader className="items-center text-center">
+              <span className="mb-2 flex size-24 items-center justify-center rounded-card bg-night-800 p-4 ring-1 ring-night-700">
+                <ItemArt id={item.id} />
+              </span>
+              <DialogTitle className="font-display text-xl font-semibold">{item.name}</DialogTitle>
+              <DialogDescription className="leading-relaxed text-night-300">{item.description}</DialogDescription>
             </DialogHeader>
           )}
         </DialogContent>

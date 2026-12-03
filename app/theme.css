@@ -1,0 +1,195 @@
+/* ============================================================
+   Station 9 design tokens
+   Pulled from the landing page (the source of truth) and shared
+   by every screen: loader, landing page and the game itself.
+   Rule: components use these tokens, never raw hex values.
+   ============================================================ */
+
+/* `static`: always emit the variables, so plain CSS can use var(--…) too. */
+@theme static {
+  /* ---------- Night: walls, surfaces, borders, muted text ---------- */
+  --color-night-950: #121829; /* page background (deep navy, not black) */
+  --color-night-900: #1a2237; /* card surface */
+  --color-night-800: #232e4b; /* raised surface, navy clue cards */
+  --color-night-700: #33416a; /* borders, rings, metal */
+  --color-night-300: #aab4d2; /* muted text (7.9:1 on night-950) */
+
+  /* ---------- Lamp: the warm orange accent ---------- */
+  --color-lamp: #f6a04d; /* title, START GAME, focus rings */
+  --color-lamp-hover: #ffb062; /* START GAME hover */
+  --color-lamp-edge: #b8642a; /* START GAME 3D edge, brass edges */
+  --color-lamp-soft: #ffd59a; /* lamp light, brass highlights */
+
+  /* ---------- Board ---------- */
+  --color-paper: #f3e4c4; /* memo + fuse cards, main text on navy */
+  --color-plum: #4e3650; /* clue-board felt */
+  --color-coral: #ef6f5a; /* pins, red string, "power offline" */
+  --color-leaf: #5fa38a; /* power restored, done */
+  --color-metal: #d8deec; /* fuse glass */
+  --color-dot: rgb(255 255 255 / 0.06); /* dot texture on navy */
+
+  /* ---------- Wires (Panel B on the clue board) ---------- */
+  --color-wire-red: #ef4444;
+  --color-wire-blue: #3b82f6;
+  --color-wire-yellow: #facc15;
+
+  /* ---------- Radius ---------- */
+  --radius-tile: 0.875rem; /* icon tiles, small panels (rounded-xl) */
+  --radius-card: 1.125rem; /* "How to escape" cards (rounded-2xl) */
+  --radius-cta: 1.25rem; /* START GAME */
+  --radius-board: 2rem; /* the clue board, the room scene */
+
+  /* ---------- Shadow ---------- */
+  --shadow-card: 0 18px 40px -16px rgb(0 0 0 / 0.55);
+  --shadow-board: 0 25px 50px -12px rgb(0 0 0 / 0.5); /* shadow-2xl shadow-black/50 */
+  --shadow-pin: inset -2px -2px 0 rgb(0 0 0 / 0.25), 0 3px 5px rgb(0 0 0 / 0.4);
+
+  /* ---------- Motion ---------- */
+  --ease-snappy: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@theme inline {
+  /* Two fonts only: Fredoka for headings and numbers, Geist for text. */
+  --font-display: var(--font-fredoka), ui-rounded, system-ui, sans-serif;
+  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
+  --font-heading: var(--font-display);
+}
+
+/* ---------- shadcn/Base UI semantic colours, mapped onto the tokens ----------
+   Dialogs, tooltips, toasts and buttons read these, so they match automatically. */
+:root,
+.dark {
+  --background: var(--color-night-950);
+  --foreground: var(--color-paper);
+  --card: var(--color-night-900);
+  --card-foreground: var(--color-paper);
+  --popover: var(--color-night-900);
+  --popover-foreground: var(--color-paper);
+  --primary: var(--color-lamp);
+  --primary-foreground: var(--color-night-950);
+  --secondary: var(--color-night-800);
+  --secondary-foreground: var(--color-paper);
+  --muted: var(--color-night-800);
+  --muted-foreground: var(--color-night-300);
+  --accent: var(--color-night-800);
+  --accent-foreground: var(--color-paper);
+  --destructive: var(--color-coral);
+  --border: var(--color-night-700);
+  --input: var(--color-night-700);
+  --ring: var(--color-lamp);
+  --radius: 0.625rem;
+}
+
+/* ---------- Shared surfaces ---------- */
+
+/* Page background: navy, warm lamp light top-left, dot texture fading down.
+   Used by the loader, the landing page and the game, so screens never flash. */
+.entry-bg {
+  isolation: isolate;
+  background:
+    radial-gradient(55rem 38rem at 12% -12%, rgb(246 160 77 / 0.17), transparent 60%),
+    radial-gradient(40rem 30rem at 105% 110%, rgb(95 163 138 / 0.12), transparent 60%),
+    var(--color-night-950);
+}
+.entry-bg::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: radial-gradient(var(--color-dot) 1px, transparent 1px);
+  background-size: 22px 22px;
+  mask-image: linear-gradient(to bottom, black, transparent 85%);
+}
+
+/* The same dot texture, for surfaces inside the page (the room's back wall). */
+.dot-texture {
+  background-image: radial-gradient(var(--color-dot) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+/* Card: the "How to escape" step card. */
+.surface-card {
+  border-radius: var(--radius-card);
+  background: rgb(26 34 55 / 0.8); /* night-900 / 80% */
+  box-shadow: inset 0 0 0 1px var(--color-night-700);
+}
+
+/* Small caps tag: "RESEARCH STATION 9 · EMERGENCY PROTOCOL". */
+.tag {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+/* Outlined pill: the "15:00 countdown" chips, as buttons. */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.5rem;
+  padding: 0 1rem;
+  border-radius: 9999px;
+  background: rgb(26 34 55 / 0.8);
+  box-shadow: inset 0 0 0 1px var(--color-night-700);
+  color: var(--color-night-300);
+  font-size: 0.875rem;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 150ms ease, box-shadow 150ms ease, transform 160ms var(--ease-snappy);
+}
+.chip svg { width: 1rem; height: 1rem; color: var(--color-lamp); flex-shrink: 0; }
+@media (hover: hover) and (pointer: fine) {
+  .chip:hover:not(:disabled) { color: var(--color-paper); box-shadow: inset 0 0 0 1px var(--color-night-300); }
+}
+.chip:active:not(:disabled) { transform: scale(0.97); }
+.chip:disabled { cursor: not-allowed; opacity: 0.5; }
+.chip:disabled svg { color: currentColor; }
+
+/* Visible focus ring in the accent colour, for everything on the game screen. */
+.focus-ring:focus-visible,
+.chip:focus-visible {
+  outline: 3px solid var(--color-lamp);
+  outline-offset: 3px;
+}
+
+/* START GAME: the main call to action (also "Play again"). */
+.start-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  min-height: 4rem;
+  padding: 0 2.5rem;
+  border-radius: var(--radius-cta);
+  background: var(--color-lamp);
+  color: var(--color-night-950);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.375rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  box-shadow: 0 6px 0 var(--color-lamp-edge), 0 18px 40px -12px rgb(246 160 77 / 0.6);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+@media (hover: hover) {
+  .start-button:hover {
+    transform: translateY(-2px);
+    background: var(--color-lamp-hover);
+    box-shadow: 0 8px 0 var(--color-lamp-edge), 0 24px 50px -12px rgb(246 160 77 / 0.8);
+  }
+}
+.start-button:active {
+  transform: translateY(5px);
+  box-shadow: 0 1px 0 var(--color-lamp-edge), 0 8px 20px -10px rgb(246 160 77 / 0.6);
+}
+.start-button:focus-visible { outline: 3px solid var(--color-paper); outline-offset: 4px; }
+
+/* Toasts: tokens instead of Sonner's rich colours. */
+.cn-toast { font-family: var(--font-sans); }
+[data-sonner-toast][data-type="success"] [data-icon] { color: var(--color-leaf); }
+[data-sonner-toast][data-type="error"] [data-icon] { color: var(--color-coral); }
+[data-sonner-toast][data-type="info"] [data-icon] { color: var(--color-lamp); }

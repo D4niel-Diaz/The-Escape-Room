@@ -28,10 +28,10 @@ export function CodeDial({ digits, onSubmit }: CodeDialProps) {
             </Button>
             <div
               aria-label={`Wheel ${i + 1}: ${value}`}
-              className="flex h-16 w-12 items-center justify-center rounded-md border-2 bg-black/60 font-mono text-3xl text-amber-400"
+              className="flex h-16 w-12 items-center justify-center rounded-tile bg-night-950 font-display text-3xl font-semibold text-lamp tabular-nums ring-1 ring-night-700"
             >
               {/* A new key re-mounts the span, so the pop animation replays */}
-              <span key={value} className="animate-in duration-150 fade-in zoom-in-50">
+              <span key={value} className="animate-in duration-150 fade-in zoom-in-90">
                 {value}
               </span>
             </div>
