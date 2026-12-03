@@ -16,32 +16,32 @@
 **Why test the reducer?** All rules live in one pure function, so testing it covers the important logic quickly.
 
 ## 2. Manual test checklist
-Tick each one after trying it yourself.
+Tick each one after trying it yourself. All 22 were run in the browser on 3 Dec 2026 (375 px phone emulation for #18, real Tab / Enter / Esc keys for #19 and #22).
 
 | # | Scenario | Expected | ✓ |
 |---|---|---|---|
-| 1 | Click the desk before reading the poster | Error toast, no dialog | ☐ |
-| 2 | Wrong keypad code | Error toast + dialog shakes, input clears, timer −10s | ☐ |
-| 3 | Use the flashlight on the fuse box | "Doesn't do anything here", item deselected | ☐ |
-| 4 | Click a selected item again | Deselects | ☐ |
-| 5 | Inspect the poster twice | Clue appears once | ☐ |
-| 6 | Connect two wires to one terminal | The first one is unplugged | ☐ |
-| 7 | Submit wires before all are connected | Button disabled | ☐ |
-| 8 | Click the terminal/door before power | "No power" error | ☐ |
-| 9 | Use 3 hints | Button disabled, timer −90s | ☐ |
-| 10 | Hint again without progress | Not charged again | ☐ |
-| 11 | Let the timer reach 0 (set `GAME_DURATION = 10` temporarily) | "Mission failed / Oxygen has run out…", clicks ignored | ☐ |
-| 12 | Win | Win screen with stats, autosave cleared | ☐ |
-| 13 | Refresh mid-game, wait 20 s, Continue | Start screen shows "Continue", restores progress; the time spent away is subtracted | ☐ |
-| 14 | Save → keep playing → Load | Back to the saved point | ☐ |
-| 15 | Load with no save | "No saved game" | ☐ |
-| 16 | Corrupt the save (DevTools → Application → Local Storage) | No Continue button, no crash | ☐ |
-| 17 | Restart | Confirmation, then a fresh game | ☐ |
-| 18 | Phone width (375px) | Everything visible, tap targets ≥ 44px | ☐ |
-| 19 | Keyboard only (Tab / Enter / Esc) | All objects and dialogs usable | ☐ |
-| 20 | Power on, then click the door before reading the terminal | Error toast: you don't know the override code | ☐ |
-| 21 | Door switches: submit a wrong pattern, then click Engage again without changing it | Second click disabled, only −10s once | ☐ |
-| 22 | Win or lose, then press Tab | Focus stays on the end screen; Save/Load/Hint behind it can't be reached | ☐ |
+| 1 | Click the desk before reading the poster | Error toast, no dialog | ✅ |
+| 2 | Wrong keypad code | Error toast + dialog shakes, input clears, timer −10s | ✅ |
+| 3 | Use the flashlight on the fuse box | "Doesn't do anything here", item deselected | ✅ |
+| 4 | Click a selected item again | Deselects | ✅ |
+| 5 | Inspect the poster twice | Clue appears once | ✅ |
+| 6 | Connect two wires to one terminal | The first one is unplugged | ✅ |
+| 7 | Submit wires before all are connected | Button disabled | ✅ |
+| 8 | Click the terminal/door before power | "No power" error | ✅ |
+| 9 | Use 3 hints | Button disabled, timer −90s | ✅ |
+| 10 | Hint again without progress | Not charged again | ✅ |
+| 11 | Let the timer reach 0 (set `GAME_DURATION = 10` temporarily) | "Mission failed / Oxygen has run out…", clicks ignored | ✅ |
+| 12 | Win | Win screen with stats, autosave cleared | ✅ |
+| 13 | Refresh mid-game, wait 20 s, Continue | Start screen shows "Continue", restores progress; the time spent away is subtracted | ✅ |
+| 14 | Save → keep playing → Load | Back to the saved point | ✅ |
+| 15 | Load with no save | "No saved game" | ✅ |
+| 16 | Corrupt the save (DevTools → Application → Local Storage) | No Continue button, no crash | ✅ |
+| 17 | Restart | Confirmation, then a fresh game | ✅ |
+| 18 | Phone width (375px) | Everything visible, tap targets ≥ 44px | ✅ |
+| 19 | Keyboard only (Tab / Enter / Esc) | All objects and dialogs usable | ✅ |
+| 20 | Power on, then click the door before reading the terminal | Error toast: you don't know the override code | ✅ |
+| 21 | Door switches: submit a wrong pattern, then click Engage again without changing it | Second click disabled, only −10s once | ✅ |
+| 22 | Win or lose, then press Tab | Focus stays on the end screen; Save/Load/Hint behind it can't be reached | ✅ |
 
 ## 3. Known limitations / future improvements
 - Only one room; could add more rooms with navigation

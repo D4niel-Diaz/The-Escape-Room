@@ -15,7 +15,7 @@
 | tw-animate-css | Enter/exit animation classes used by the shadcn dialogs |
 | next-themes | Needed by shadcn's Sonner wrapper; the theme is fixed to dark |
 | shadcn | Provides `shadcn/tailwind.css`, imported in `globals.css` |
-| `public/sakuga/progress.js` | Loading-bar effect (Sakuga VFX). **TODO: where it came from and its licence.** |
+| `public/sakuga/progress.js` | The animated loading bar on the loading screen. From Sakuga VFX by Justin Finkelman ([gallery](https://sakuga-vfx.vercel.app/gallery/), [source](https://github.com/finktheartist/sakuga-vfx)), **MIT License**. It is one dependency-free file, used unchanged apart from a credit line at the top, and its licence is in `public/sakuga/LICENSE`. My code only calls `el.set(progress)` and waits for `sakuga:done`. `<sakuga-button>` is not from Sakuga: it is my own element in `components/sakuga/elements.ts`. |
 
 No game engine, escape-room template or ready-made game logic is used: every rule is in `game/`.
 
