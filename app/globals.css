@@ -112,6 +112,15 @@
 }
 .hotspot:focus-visible .hotspot-tag { opacity: 1; }
 .hotspot:active { background: color-mix(in srgb, var(--color-orange) 16%, transparent); }
+
+/* Touch screens and phones: every tap target is at least 44 × 44 px.
+   Buttons grow; hotspots get an invisible hit area 5 px wider on each side,
+   so small objects like the plaque (34 px on a phone) are easy to tap
+   without moving their outline. */
+@media (pointer: coarse), (max-width: 767px) {
+  .btn { min-height: 2.75rem; min-width: 2.75rem; }
+  .hotspot::after { content: ""; position: absolute; inset: -5px; }
+}
 /* Holding an item: every object is a target. */
 .hotspot[data-targeting] { cursor: crosshair; outline: 2px dashed color-mix(in srgb, var(--color-orange) 70%, transparent); outline-offset: -2px; }
 

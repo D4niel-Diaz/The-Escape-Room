@@ -1,3 +1,4 @@
+// Sakuga VFX by Justin Finkelman, MIT License (see LICENSE in this folder). https://github.com/finktheartist/sakuga-vfx
 // Sakuga Progress: a loading bar with a storm cloud riding the leading edge.
 // The cloud grows as the bar fills and drags back when it surges; wisps tear off it and speed lines trail it. Pebbles lift off a ground
 // line as the edge passes over them, and ゴゴゴゴ rumbles once it is under way. At 100 a burst goes off behind the bar with ドン!, a check
