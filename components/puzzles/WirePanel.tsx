@@ -54,7 +54,14 @@ export function WirePanel({ onSubmit }: WirePanelProps) {
   const allConnected = WIRES.every((w) => connections[w.color] !== undefined);
 
   // Builds "red-3,blue-1,yellow-2", the format in data.ts
-  const submit = () => onSubmit(WIRES.map((w) => `${w.color}-${connections[w.color]}`).join(","));
+  const answer = WIRES.map((w) => `${w.color}-${connections[w.color]}`).join(",");
+  // The answer we last sent. Sending the same one again is blocked, so a
+  // double-click can't cost the wrong-answer penalty twice (same as SwitchPanel).
+  const [lastSubmitted, setLastSubmitted] = useState<string | null>(null);
+  const submit = () => {
+    setLastSubmitted(answer);
+    onSubmit(answer);
+  };
 
   /** A connected wire curves to its terminal; a loose one dangles. */
   const wirePath = (row: number, terminal?: number) => {
@@ -173,7 +180,7 @@ export function WirePanel({ onSubmit }: WirePanelProps) {
           <button type="button" className="btn btn-secondary" onClick={() => setConnections({})}>
             Reset
           </button>
-          <button type="button" className="btn btn-primary btn-xl min-h-12 flex-1 px-4 text-base" disabled={!allConnected} onClick={submit}>
+          <button type="button" className="btn btn-primary btn-xl min-h-12 flex-1 px-4 text-base" disabled={!allConnected || answer === lastSubmitted} onClick={submit}>
             <Zap aria-hidden /> Power on
           </button>
         </div>

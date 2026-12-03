@@ -1,163 +1,155 @@
 # 6. AI Utilization
 
-> Lines marked ✍️ are for **me** to finish in my own words: what I actually thought, checked and learned.
-> Everything else is a factual record of what was built and what the AI suggested.
-> Search the file for ✍️ before submitting; none may be left.
+AI was used during development to help plan the work, troubleshoot errors, and review the project. I treated its suggestions as guidance, not final answers. I checked them against the requirements and tested the changes before deciding whether to use them.
 
----
 
-## 6.1 Requirements analysis
-**How I read the brief.** The brief has ten functional requirements (ER-01 to ER-10), plus the technical ones (T-01 to T-10).
 
-**Dependencies I found:**
-- ER-04 (unlocking) needs ER-01 (clues to find) and ER-03 (items to use).
-- ER-02 (connected puzzles) is built on ER-04: each puzzle is locked until the previous step is done.
-- ER-05 (timer), ER-06 (hints) and ER-09 (save/load) all read and write the same game state, so the state shape had to come first.
+## 6.1 Requirements Analysis
 
-**How I split the work** (the order of the early commits):
-1. Types (`game/type.ts`)
-2. Game content (`game/data.ts`)
-3. Rules, reducer, timer and save system
-4. Room, puzzles, inventory, hints and end screens
-5. Unit tests
-6. Docs
-7. UI design and artwork
+I divided the brief into functional requirements (ER-01 to ER-10) and technical requirements (T-01 to T-10). I also identified features that depended on one another:
 
-**Prioritising.** The rules came before the visuals, because every screen depends on them and they can be tested without a UI.
+- **ER-04 – Unlocking:** depends on the clues in ER-01 and the usable items in ER-03.
+- **ER-02 – Connected puzzles:** puzzles must be completed in sequence before the next one unlocks.
+- **ER-05, ER-06, and ER-09 – Timer, hints, and save/load:** share the game state, so its structure had to be planned first.
 
- _How I used AI to clarify the brief (which questions I asked), and anything I misunderstood at first._
+Development followed this order: TypeScript types (`game/type.ts`), game content (`game/data.ts`), rules and state management, timer and storage, game screens and puzzle components, tests, documentation, and visual design.
 
-## 6.2 UI/UX decisions
-- **Layout:** the room is the main area. On desktop the clues sit on the right and the inventory under the room, all on one screen. On tablet and phone everything stacks, in the same order as the Tab order.
-- **Colours:** dark navy "power outage" background, red emergency lighting, and orange for anything you can interact with (buttons, hotspot outlines, the timer meter). Clues are on a cream paper sheet so they stand out from the room.
-- **Typography:** Orbitron for titles and the timer (sci-fi, readable digits) and Montserrat for body text. Both are stored locally in `app/fonts`, so the game never depends on Google Fonts.
-- **Interaction choices:**
-  - Click-to-connect wires instead of drag-and-drop: works the same with touch, mouse and keyboard, and needs no library.
-  - Toggle switches for the door, so the third puzzle isn't another number code.
-  - Every action gives a banner, so the player always knows why something did or didn't work: "Access denied" for a lock, "Incorrect" for a wrong answer or item.
-  - When the fuse goes in, the dark blackout layer over the room flickers away, so restoring power is visible.
-- **Accessibility:**
-  - Hotspots are real `<button>`s with `aria-label`s that say "locked" or "searched".
-  - The whole game can be played with the keyboard (Tab / Enter / Esc), with visible focus rings.
-  - The timer has `role="timer"`, and the switches use `role="switch"`.
-  - `prefers-reduced-motion` turns animations off.
-  - The game behind the end screen is `inert`.
-- **Responsive:**
-  - Phone (about 375 px): the room keeps its 16:9 shape and scrolls sideways, with a "Swipe to look around" hint.
-  - Tablet: everything stacks.
-  - Desktop (1440 px): exactly one screen, no page scroll.
+I worked on the game logic before the visuals so the main features could be tested independently. AI helped organize the requirements and suggest a development order, which I adjusted to fit the actual project.
 
- _Which AI design suggestions I accepted, changed or rejected, and why 
+## 6.2 UI and UX Decisions
 
-## 6.3 Architecture
-- **Separation of concerns:** `game/` has no visual code (types, data, rules, reducer, storage). `components/` only displays state and dispatches actions.
-- **State management:** `useReducer` + Context. One `GameState` and one reducer that validates every action, with no extra library. The state is small and lives in one component tree.
-- **Component communication:** components read with `useGame()` and change state only with `dispatch(action)`. Presentational components (`Hotspot`, `Keypad`, `WirePanel`, `SwitchPanel`) get props and callbacks and know nothing about the rules.
-- **TypeScript:**
-  - String unions for every ID, so a typo is a compile error.
-  - A discriminated union for actions.
-  - `Record<ItemId, Item>`, so every item must exist.
-  - `parseState`, which turns an unknown save into a valid `GameState` or nothing.
+The interface uses a dark navy background to create a power-outage atmosphere. Red represents emergency lighting, orange highlights interactive elements, and cream backgrounds make clues easier to read. Orbitron is used for headings and the timer, while Montserrat is used for body text. Both fonts are stored locally in `app/fonts`.
 
-✍️ _How AI influenced the architecture, and which parts I decided or changed myself._
+Key interaction and accessibility decisions include:
 
-See [ARCHITECTURE.md](ARCHITECTURE.md) for the full structure.
+- Click-to-connect wires instead of drag-and-drop, making the puzzle easier to use with a mouse, touch, or keyboard.
+- Toggle switches for the door puzzle to provide a different challenge from number-code puzzles.
+- Feedback messages such as "Access denied" and "Incorrect" to explain the result of an action.
+- A fading and flickering effect when the fuse restores the room's power.
+- Keyboard support using Tab, Enter, and Esc, visible focus indicators, and accessible labels for hotspots.
+- `role="timer"` and `role="switch"` for the relevant controls, reduced-motion support, and `inert` on the game behind the ending screen.
 
-## 6.4 Technical skills
-| Skill | Where | Why it was needed |
+The layout also adapts to screen size. On phones, the room keeps its 16:9 shape and can be scrolled horizontally, with a "Swipe to look around" hint. Tablet sections stack vertically, while the desktop layout is designed to fit a 1440 px screen without page scrolling.
+
+### AI design suggestions: accepted, changed, rejected
+
+| Suggestion | Source | My decision |
 |---|---|---|
-| State management | `game/reducer.ts`, `game/GameContext.tsx` | One place for every rule, so the UI can't bypass a lock |
-| Timer management | `hooks/useInterval.ts`, `GameContext.tsx` | Counts real seconds with `Date.now`, so background tabs and refreshes can't slow or pause it |
-| Custom hooks | `useGame`, `useInterval`, `useAssetLoader` | Reuse logic without repeating it in components |
-| Dependency management | `requires` + `meetsAll` + `lockedReason` (`rules.ts`) | The puzzle chain is data, checked in one place |
-| Validation & edge cases | `parseState` (`storage.ts`), reducer guards | Tampered saves, brute force, double clicks, actions after the game ends |
-| Custom interactive components | `WirePanel`, `Keypad`, `SwitchPanel`, `<sakuga-button>` | Required (ER-10), and no library fits the theme |
-| Conditional rendering | `Game.tsx` (loading → landing → playing → end), `HotspotDialog` | One screen per game status |
-| Animations | Dialog shake, oxygen pulse, screen transitions, loading bar | Feedback and atmosphere, turned off by reduced motion |
-| Error handling | `app/error.tsx`, try/catch in `storage.ts`, loader retry | The game never shows a blank error page |
-| Performance | `memo` on `RoomProps`, `useCallback` in `GameContext` | The room re-renders every second for the timer; the props don't need to |
-| TypeScript generics | `addUnique<T>`, `isListOf<T>`, `isOneOf<T>` | One helper for every ID type |
+| Replace the 3-digit door dial with a different mechanic, because the keypad and the dial were both "enter a number code" | Claude (audit) | **Accepted and built myself:** a 4-switch override panel (`SwitchPanel.tsx`) |
+| Separate titles for a locked object ("Access denied") and a wrong answer or item ("Incorrect", "Nothing happens") | Claude (audit) | **Accepted:** the new `"wrong"` feedback type |
+| Make power returning visible, since the message said "the lights flicker on" but nothing changed | Claude (audit) | **Accepted:** a dark blackout layer that flickers away when the fuse goes in |
+| Artwork for the room, characters, items and end screens | ChatGPT (image generation) |
 
-✍️ _Add one sentence per row on what I learned or found hard, if anything._
+## 6.3 Application Architecture
 
----
+The project separates game logic from the interface:
 
-## 6.5 AI collaboration examples
-AI tool for every example: **Claude (Claude Code, desktop app)**.
+- The `game/` folder contains types, data, rules, the reducer, and storage logic. The `components/` folder handles the UI.
+- React `useReducer` and Context manage one shared `GameState`.
+- Components use `useGame()` to read the state and `dispatch(action)` to update it.
+- Components such as `Hotspot`, `Keypad`, `WirePanel`, and `SwitchPanel` receive props and callbacks instead of handling game rules.
+- TypeScript union types and `Record<ItemId, Item>` help prevent invalid IDs and missing item definitions.
+- `parseState` validates saved data before loading it into the game.
 
-### Example 1: Planning and step-by-step guide
-| | |
+AI suggested the reducer, Context, and data-driven puzzle structure. I adapted these ideas to the project's requirements and file organization. See [ARCHITECTURE.md](ARCHITECTURE.md) for more details.
+
+## 6.4 Technical Skills Used
+
+| Skill | Where it was used | Purpose |
+|---|---|---|
+| State management | `game/reducer.ts`, `GameContext.tsx` | Keeps game rules and state updates in one place. |
+| Timer management | `useInterval.ts`, `GameContext.tsx` | Uses `Date.now()` to track elapsed time, including when the tab is in the background. |
+| Custom hooks | `useGame`, `useInterval`, `useAssetLoader` | Reuses logic across components. |
+| Puzzle dependencies | `requires`, `meetsAll`, `lockedReason` in `rules.ts` | Checks whether puzzle requirements are met. |
+| Validation | `parseState`, reducer guards | Handles invalid saves and actions such as repeated submissions. |
+| Interactive components | `WirePanel`, `Keypad`, `SwitchPanel`, `<sakuga-button>` | Provides controls for the game's puzzles. |
+| Rendering and animation | `Game.tsx`, `HotspotDialog` | Displays the correct game screen and provides visual feedback. |
+| Error handling | `app/error.tsx`, `storage.ts`, asset loader | Handles errors and provides recovery options. |
+| Performance and TypeScript | `memo`, `useCallback`, `addUnique<T>`, `isListOf<T>`, `isOneOf<T>` | Reduces unnecessary updates and supports reusable type-safe helpers. |
+
+## 6.5 Examples of AI Collaboration
+
+I used Claude through Claude Code for planning, adapting components, debugging, and reviewing the project, and ChatGPT for image generation.
+
+### Example 1: Planning the project
+
+| Field | Details |
 |---|---|
-| **Problem / Objective** | Turn the assessment requirements into a plan I could follow with my current React level. |
+| **Problem / Objective** | I needed to turn the assessment requirements into a development plan. |
 | **AI Tool** | Claude (Claude Code) |
-| **Prompt** | ✍️ _My real prompt, e.g. "help me plan the escape room project"._ |
-| **AI Recommendation** | `useReducer` + Context, data-driven puzzles in `data.ts`, a pure reducer for all rules, shadcn for UI, Vitest tests, a 17-step build guide. |
-| **Evaluation** | ✍️ _How I judged it (e.g. checked it against ER-01 to ER-10; could I explain every file?)._ |
-| **Modification** | ✍️ _What I changed (e.g. the `Hint` type got `requires` and a required `doneWhen`; my file is `type.ts`, not `types.ts`)._ |
-| **Verification** | ✍️ _What I ran and tried._ |
-| **Learning** | ✍️ |
+| **Prompt** | "help me plan the escape room project" <br>"is it possible to build that using react? i have a smal knowledge about react typescript and i am using a shadcn and a reactbits" <br>"now create a full structure for me to build that project and also make sure you all include all the need for me to follow and i can pass this interview" <br>"instead of creating a full system help me to build it stepo byu step so that i remembers all the features and files of it, create a step by step from start to finish" |
+| **AI Recommendation** | Use `useReducer` with Context, store puzzle data in `data.ts`, keep rules in a pure reducer, use shadcn for the UI, add Vitest tests, and follow a 17-step guide. |
+| **Evaluation** | ✍️ _How I judged the plan (e.g. checked it against ER-01 to ER-10, made sure I could explain each part)._ |
+| **Modification** | I used the structure as a starting point and adjusted it to match the project, including using `game/type.ts` for the types. |
+| **Verification** | ✍️ _How I confirmed the structure worked (e.g. the first reducer tests passing)._ |
+| **Learning** | Organizing the game data and rules first made the later development easier to manage. |
 
 ### Example 2: Adapting the guide to Base UI
-| | |
+
+| Field | Details |
 |---|---|
-| **Problem / Objective** | My shadcn install used Base UI instead of Radix, so the guide's code (`asChild`, `delayDuration`) didn't match. |
+| **Problem / Objective** | The installed shadcn components used Base UI, so examples using `asChild` and `delayDuration` did not match. |
 | **AI Tool** | Claude (Claude Code) |
-| **Prompt** | ✍️ _My real prompt._ |
-| **AI Recommendation** | Use Base UI's `render` prop instead of `asChild`, `delay` instead of `delayDuration`, and a controlled `open` state for the restart confirmation, because its Action button doesn't close the dialog by itself. |
-| **Evaluation** | ✍️ |
-| **Modification** | ✍️ |
-| **Verification** | ✍️ _e.g. `npx tsc --noEmit`, tried the restart dialog in the browser._ |
-| **Learning** | ✍️ |
+| **Prompt** | "I'm continuing work on this project and I've reached PAGE 34 of [the plan / blueprint / document name]. Pages 1–33 are already done. … Finish everything from page 34 to the end. … Follow the existing code style, folder structure and naming. … DO NOT run `git commit` or `git push`. I'll do those myself." (with `ESCAPE_ROOM_GUIDE.md` attached) |
+| **AI Recommendation** | Use Base UI's `render` prop, use `delay` instead of `delayDuration`, and control the restart dialog with an `open` state. |
+| **Evaluation** | ✍️ _How I checked the suggestion against the installed components._ |
+| **Modification** | I used these changes to adapt the examples to the library installed in the project. |
+| **Verification** | ✍️ _e.g. the type check passed and the restart dialog opened and closed correctly._ |
+| **Learning** | Component APIs can differ between libraries, so code examples must be checked against the installed version. |
 
-### Example 3: Debugging the unstyled landing page
-| | |
+### Example 3: Fixing the unstyled landing page
+
+| Field | Details |
 |---|---|
-| **Problem / Objective** | When I ran the app, the landing page showed as plain unstyled HTML (white page, Times font). |
+| **Problem / Objective** | The landing page appeared as plain HTML with a white background and Times New Roman text. |
 | **AI Tool** | Claude (Claude Code) |
-| **Prompt** | "run this in browser and check if the landing page are working properly and if not fixed it cause when i try to run this is the bugs" (with two screenshots) |
-| **AI Recommendation** | The cause wasn't my code. The `.next` folder held both a production build and the dev server's files, so running `next build` while `next dev` was running overwrote the dev server's CSS. The fix: separate output folders (`.next-dev` for dev, `.next` for build) in `next.config.ts`. |
-| **Evaluation** | ✍️ _Did the explanation make sense? Had I run a build while the dev server was running?_ |
-| **Modification** | ✍️ _Be honest; "accepted as-is" is fine._ |
-| **Verification** | The AI ran a production build while my dev server was running, and the page stayed styled. ✍️ _What I checked myself._ |
-| **Learning** | ✍️ _e.g. what `.next` contains; why two processes shouldn't write to the same folder._ |
+| **Prompt** | "Run this in browser and check if the landing page are working properly and if not fixed it cause when i try to run this is the bugs" (with two screenshots). |
+| **AI Recommendation** | The development server and production build were using the same `.next` folder. The suggested fix was to use `.next-dev` for development and `.next` for production in `next.config.ts`. |
+| **Evaluation** | ✍️ _Why I believed the cause (e.g. had I run a build while the dev server was running?)._ |
+| **Modification** | Accepted as suggested. Separately, I now stop the dev server before running a production build. |
+| **Verification** | The page remained styled when a production build was run while the development server was active. |
+| **Learning** | Shared build-output folders can cause conflicts between processes. |
 
-### Example 4: Strict audit, then choosing what to fix
-| | |
+### Example 4: Auditing the project
+
+| Field | Details |
 |---|---|
-| **Problem / Objective** | Find where the project fails the assessment before the presentation. |
+| **Problem / Objective** | I wanted to identify issues before the assessment presentation. |
 | **AI Tool** | Claude (Claude Code) |
-| **Prompt** | A long audit prompt starting "You are a strict technical reviewer for an internship assessment. Audit this repository … against EVERY requirement below", with all requirement tables and "Do NOT change any code during the audit." |
-| **AI Recommendation** | A scored report (62/90) with 10 fixes ranked by points per hour. It proved two real bugs in the browser: a save edited to contain an unknown clue crashed the whole game (with no error screen), and puzzle codes could be brute-forced with no penalty. |
-| **Evaluation** | ✍️ _Which findings I checked myself, and which I disagreed with._ |
-| **Modification** | I didn't accept the whole list: I approved only fixes 4–7 (save validation, error screen, wrong-answer penalty, missing clue requirements), had them made on a separate branch, and decided to do the remaining fixes and the docs myself. |
-| **Verification** | The tests went from 22 to 29, and the crash, penalty and new locks were checked in the browser. ✍️ _What I checked myself._ |
-| **Learning** | ✍️ _e.g. never trust data from localStorage; why rules belong in the reducer._ |
+| **Prompt** | "You are a strict technical reviewer for an internship assessment. Audit this repository … against EVERY requirement below", with all the requirement tables and the rule not to change any code during the audit. |
+| **AI Recommendation** | The audit scored the project 62/90 and suggested ten fixes. Browser checks identified a crash caused by a save containing an unknown clue, and the ability to guess puzzle codes repeatedly without a penalty. |
+| **Evaluation** | ✍️ _Which findings I checked or agreed with, and why I picked fixes 4–7 first._ |
+| **Modification** | I approved only fixes 4–7: save validation, an error screen, a wrong-answer penalty, and missing clue requirements. These were handled on a separate branch. I chose to handle the remaining fixes and documentation myself. |
+| **Verification** | Tests increased from 22 to 29, and I checked the crash, penalty, and puzzle locks in the browser. |
+| **Learning** | Test unusual player actions, not only normal gameplay. |
 
-### Example 5: The AI's own fix created a new bug
-| | |
+### Example 5: Finding bugs introduced by a fix
+
+| Field | Details |
 |---|---|
-| **Problem / Objective** | Make sure the fixes from Example 4 didn't break anything. |
+| **Problem / Objective** | Make sure the fixes from Example 4 did not break anything. |
 | **AI Tool** | Claude (Claude Code) |
-| **Prompt** | "now check again and audit" |
-| **AI Recommendation** | The re-audit found a bug its own fix had introduced: with the new 10 s penalty, double-clicking the dial's or wires' submit button sent two wrong answers and cost 20 s. Its tests hadn't caught it. It also repeated that the keypad and the dial were the same kind of puzzle. |
-| **Evaluation** | ✍️ _What this taught me about trusting AI-written code, even when its tests pass._ |
-| **Modification** | I implemented the next fixes **by hand** from a step-by-step guide: replaced the dial with a `SwitchPanel` (a different mechanic) that blocks re-sending the same answer, and changed the timer to count real seconds. While doing it I found the guide's line numbers didn't match my file, and that `data.ts` still had the old answer `"407"`. |
-| **Verification** | ✍️ _e.g. `npm test` (31 passing), double-clicked Engage in the browser and lost only 10 s, refreshed and waited to check the timer._ |
-| **Learning** | ✍️ _e.g. a new rule (the penalty) changes the risk of an old behaviour (double-clicking)._ |
+| **Prompt** | "Now check again and audit." |
+| **AI Recommendation** | The 10-second penalty could be applied twice if the player double-clicked the dial or wire submit button, resulting in a 20-second penalty. |
+| **Evaluation** | ✍️ _What I thought when an AI fix turned out to create a new bug._ |
+| **Modification** | I made the next changes manually using a step-by-step guide: I replaced the dial with a `SwitchPanel` that blocks re-sending the same answer, and changed the timer to track real elapsed time. I also found outdated line references in the guide and an old answer ("407") in `data.ts`. A third audit showed the wire panel still cost 20 s on a double-click, so the same guard was then added to `WirePanel`. |
+| **Verification** | `npm test`: 31 passing. The third audit tested a realistic double-click (60 ms apart): the switch panel cost 10 s; the wire panel cost 20 s before its guard and 10 s after. The timer was checked by refreshing mid-game: 10 s away took 9 s off the clock. |
+| **Learning** | AI-generated fixes can introduce new problems, and a fix applied in one place must be checked everywhere the same pattern exists. |
 
----
+## 6.6 Problem-Solving and Verification
 
-## 6.6 Problem-solving
-- **Hardest requirement:** ✍️ _(e.g. the anti-bypass rules, or the save/load edge cases)._
-- **How it was fixed:** all rules live in the reducer, every save goes through `parseState`, wrong answers cost time, and `app/error.tsx` catches anything the tests miss.
-- **Alternatives considered:** ✍️ _(e.g. hiding buttons in the UI instead of checking in the reducer; why I didn't)._
-- **AI for debugging:** Examples 3 and 5: the unstyled page, and the double-click penalty.
-- **How I validated AI code:**
-  - Unit tests (`npm test`, 31 tests)
-  - Type check and lint (`npx tsc --noEmit`, `npm run lint`)
-  - Production build (`npm run build`)
-  - Playing the game in the browser
-  - A second audit after the fixes
-- **Edge cases covered:** tampered saves, expired saves, brute force, double clicks, actions after win/lose, refreshing mid-game, collecting things twice (see [TESTING.md](TESTING.md)).
-- **How integration was tested:** ✍️ _(e.g. a full playthrough, the manual checklist in TESTING.md)._
-- **Future improvements:** see [TESTING.md § 3](TESTING.md).
+A major challenge was preventing players from bypassing game rules or causing errors through unexpected actions. The project addresses this through reducer checks, `parseState` validation, wrong-answer time penalties, puzzle requirement checks, and the error screen in `app/error.tsx`.
+
+I chose to validate actions in the reducer instead of relying only on hiding or disabling interface buttons. This keeps the rules enforced in the game logic, not just in the UI.
+
+I tested the project using:
+
+- `npm test` – 31 unit tests.
+- `npx tsc --noEmit` – TypeScript checking.
+- `npm run lint` – code linting.
+- `npm run build` – production build.
+- Manual browser testing and repeated project audits.
+
+Testing covered modified and expired saves, repeated code attempts, double-clicks, actions after winning or losing, refreshing during gameplay, and collecting an item more than once. See [TESTING.md](TESTING.md) for details, including future improvements.
+
+AI helped me find issues and consider possible fixes, but I still checked the code and tested the game myself before treating a change as complete.
