@@ -23,7 +23,7 @@ export function InventoryBar() {
   const empty = Math.max(0, SLOTS - state.inventory.length);
 
   return (
-    <section aria-labelledby="inventory-title" className="panel p-1.5 pr-3">
+    <section aria-labelledby="inventory-title" className="panel p-1.5 pr-3 lg:flex lg:h-full lg:items-center lg:overflow-hidden">
       <Collapsible
         label="inventory"
         toggleClassName="mt-0.5"
@@ -32,10 +32,10 @@ export function InventoryBar() {
             Inventory
           </h2>
         }
-        className="md:flex md:items-center md:gap-4 md:[&>div:first-child]:flex-none"
+        className="md:flex md:items-center md:gap-4 md:[&>div:first-child]:flex-none lg:w-full lg:min-w-0"
       >
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-3 px-1.5 pt-3 pb-1.5 md:p-0">
-          <ul className="flex flex-wrap gap-2" aria-label="Items">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-3 px-1.5 pt-3 pb-1.5 md:p-0 lg:flex-nowrap">
+          <ul className="flex flex-wrap gap-2 lg:shrink-0 lg:flex-nowrap" aria-label="Items">
             {state.inventory.map((id) => {
               const isSelected = selected === id;
               return (
@@ -64,10 +64,10 @@ export function InventoryBar() {
           </ul>
 
           {/* What the player is holding, and how to use it */}
-          <div aria-live="polite" className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-2 text-sm">
+          <div aria-live="polite" className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-2 text-sm lg:flex-nowrap">
             {selected ? (
               <>
-                <p className="flex items-center gap-2 font-semibold">
+                <p className="flex min-w-0 items-center gap-2 font-semibold">
                   <Hand aria-hidden className="size-4 text-orange" />
                   {ITEMS[selected].name} in hand · click an object
                 </p>

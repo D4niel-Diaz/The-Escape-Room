@@ -18,18 +18,22 @@ export function Game() {
   if (state.status === "idle") return <EntryFlow />;
 
   return (
-    <main className="min-h-dvh bg-navy text-ink">
+    // Desktop (lg+): exactly one screen tall, no page scroll; the room takes all the space it can.
+    // Tablet and phone: normal page flow (room, clues, inventory).
+    <main className="flex min-h-dvh flex-col bg-navy text-ink lg:h-dvh lg:overflow-hidden">
       <FeedbackToaster />
-      <div className="screen-enter mx-auto flex max-w-7xl flex-col gap-4 px-3 py-3 sm:px-6 sm:py-5">
+      <div className="screen-enter flex flex-1 flex-col gap-3 p-2 sm:p-3 lg:min-h-0">
         <header className="panel flex flex-wrap items-center gap-x-4 gap-y-2 overflow-hidden p-1.5 pr-2 md:flex-nowrap md:gap-x-5 lg:gap-x-6">
           <h1 className="angled-tag self-stretch rounded-l-xs">Station 9</h1>
           <Timer />
           <GameMenu />
         </header>
 
-        {/* Desktop: room + clues side by side, inventory under the room.
+        {/* Desktop: room + clues side by side, inventory under the room, sized to fit the
+            viewport (see .game-stage / .game-grid in globals.css).
             Tablet and phone: everything stacks (room, clues, inventory), which is also the DOM/tab order. */}
-        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
+        <div className="game-stage lg:min-h-0 lg:flex-1">
+        <div className="game-grid flex flex-col gap-3 lg:grid">
           <div className="min-w-0 lg:col-start-1 lg:row-start-1">
             <Room />
           </div>
@@ -39,6 +43,7 @@ export function Game() {
           <div className="min-w-0 lg:col-start-1 lg:row-start-2">
             <InventoryBar />
           </div>
+        </div>
         </div>
       </div>
 

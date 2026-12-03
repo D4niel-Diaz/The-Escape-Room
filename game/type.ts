@@ -56,6 +56,23 @@ export interface Puzzle {
   winsGame?: boolean;
 }
 
+/**
+ * A decorative prop drawn over the room picture (no interaction).
+ * x, y = TOP-LEFT corner and w = width, all in percent of the room; the height follows
+ * the image's own aspect ratio. (Hotspots use their CENTER instead, see HotspotArea.)
+ */
+export type RoomProp = {
+  id: string;
+  src: string;
+  x: number;
+  y: number;
+  w: number;
+  /** "back" props are drawn first; "front" props on top of them. Both stay below the hotspots. */
+  z?: "back" | "front";
+  /** Mirror the image horizontally. */
+  flip?: boolean;
+};
+
 /** Clickable area on the room picture, in percent of it (0–100). x, y = CENTER point. */
 export interface HotspotArea {
   x: number;

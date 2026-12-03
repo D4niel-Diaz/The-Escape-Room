@@ -4,6 +4,7 @@
 // Data only: the loading logic lives in hooks/useAssetLoader.ts.
 // ============================================================
 import { ART } from "./art";
+import { propSizes, ROOM_PROPS } from "./props";
 
 /** `sizes` for the landing hero (shared with StartScreen.tsx so the preload matches): 75% wide from 1024px. */
 export const LANDING_IMAGE_SIZES = "(min-width: 1024px) 75vw, 100vw";
@@ -43,6 +44,8 @@ export const GAME_ASSETS: Asset[] = [
   // Artwork for the next screens (landing page, room). Optional: a missing file never blocks the game.
   { kind: "image", src: ART.landing.src, nextImageSizes: LANDING_IMAGE_SIZES, optional: true, weight: 2 },
   { kind: "image", src: ART.room.src, nextImageSizes: ROOM_IMAGE_SIZES, optional: true, weight: 2 },
+  // Decorative room props, same URLs as <RoomProps> requests (missing files are skipped).
+  ...ROOM_PROPS.map((prop): Asset => ({ kind: "image", src: prop.src, nextImageSizes: propSizes(prop.w), optional: true })),
 ];
 
 /**

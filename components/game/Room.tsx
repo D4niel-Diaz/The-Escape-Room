@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 import { Hotspot } from "./Hotspot";
 import { HotspotDialog } from "./HotspotDialog";
 import { isLowOxygen } from "./oxygen";
+import { RoomProps } from "./RoomProps";
 
 /** "Searched": nothing left to find (derived from the game state, nothing new is stored). */
 function isDone(state: GameState, h: HotspotData) {
@@ -20,11 +21,17 @@ function isDone(state: GameState, h: HotspotData) {
   return solved || state.usedOn.includes(h.id) || state.inspected.includes(h.id);
 }
 
-/** ?debug=hotspots in the URL turns on outlines, labels and a cursor read-out. */
-function useHotspotDebug() {
-  const [debug, setDebug] = useState(false);
+/**
+ * Debug overlays from the URL:
+ *   ?debug=hotspots                 hotspot outlines, labels and a cursor read-out
+ *   ?debug=props                    dashed prop outlines with their ids
+ *   ?debug=hotspots&debug=props     both (?debug=hotspots,props works too)
+ */
+function useRoomDebug() {
+  const [debug, setDebug] = useState({ hotspots: false, props: false });
   useEffect(() => {
-    setDebug(new URLSearchParams(window.location.search).get("debug") === "hotspots");
+    const modes = new URLSearchParams(window.location.search).getAll("debug").flatMap((v) => v.split(","));
+    setDebug({ hotspots: modes.includes("hotspots"), props: modes.includes("props") });
   }, []);
   return debug;
 }
@@ -35,7 +42,7 @@ export function Room() {
   const [openId, setOpenId] = useState<HotspotId | null>(null); // which dialog is open
   const [scrolled, setScrolled] = useState(false); // hides the "swipe" hint on phones
   const [cursor, setCursor] = useState<{ x: number; y: number } | null>(null);
-  const debug = useHotspotDebug();
+  const debug = useRoomDebug();
   const usingItem = state.selectedItem ? ITEMS[state.selectedItem].name : null;
   const low = isLowOxygen(state.timeLeft);
 
@@ -68,11 +75,13 @@ export function Room() {
       >
         <div
           className="relative aspect-video min-w-[720px] overflow-hidden rounded-sm bg-navy md:min-w-0"
-          data-debug-hotspots={debug ? "" : undefined}
-          onPointerMove={debug ? trackCursor : undefined}
-          onPointerLeave={debug ? () => setCursor(null) : undefined}
+          data-debug-hotspots={debug.hotspots ? "" : undefined}
+          onPointerMove={debug.hotspots || debug.props ? trackCursor : undefined}
+          onPointerLeave={debug.hotspots || debug.props ? () => setCursor(null) : undefined}
         >
+          {/* Layer order: 1 background, 2 decorative props, 3 vignette, 4 hotspots (+ badges, labels) */}
           <ArtImage art={ART.room} sizes={ROOM_IMAGE_SIZES} priority />
+          <RoomProps debug={debug.props} />
 
           {/* Low oxygen: red vignette breathing over the room */}
           <div
@@ -92,14 +101,15 @@ export function Room() {
               locked={!meetsAll(state, h.requires)}
               done={isDone(state, h)}
               usingItem={usingItem}
-              debug={debug}
+              debug={debug.hotspots}
               onClick={() => handleClick(h)}
             />
           ))}
 
-          {debug && (
+          {(debug.hotspots || debug.props) && (
             <p className="pointer-events-none absolute top-2 left-2 rounded-xs bg-navy/90 px-2 py-1 text-xs font-semibold text-success tabular-nums ring-1 ring-success">
-              debug=hotspots · {cursor ? `x ${cursor.x}%  y ${cursor.y}%` : "move the pointer over the picture"}
+              debug={[debug.hotspots && "hotspots", debug.props && "props"].filter(Boolean).join(",")} ·{" "}
+              {cursor ? `x ${cursor.x}%  y ${cursor.y}%` : "move the pointer over the picture"}
             </p>
           )}
         </div>
