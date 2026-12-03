@@ -1,7 +1,7 @@
 // game/rules.ts
 // Small pure helpers: same input → same output, no side effects.
 import { CLUES, HINTS, ITEMS } from "./data";
-import type { Condition, GameState, Hint, Reward } from "./type";
+import type { Condition, GameState, Hint, Hotspot, Reward } from "./type";
 
 /** Is ONE prerequisite met? */
 export function meetsCondition(state: GameState, condition: Condition): boolean {
@@ -18,6 +18,15 @@ export function meetsCondition(state: GameState, condition: Condition): boolean 
 /** Are ALL prerequisites met? No prerequisites = true. */
 export function meetsAll(state: GameState, conditions: Condition[] = []): boolean {
   return conditions.every((c) => meetsCondition(state, c));
+}
+
+/**
+ * Why is this object locked? The message of the first unmet condition,
+ * else the hotspot's own lockedMessage, else `fallback`.
+ */
+export function lockedReason(state: GameState, hotspot: Hotspot, fallback: string): string {
+  const missing = hotspot.requires?.find((c) => !meetsCondition(state, c));
+  return missing?.message ?? hotspot.lockedMessage ?? fallback;
 }
 
 /** Add values to a list, skipping ones already there. */

@@ -1,7 +1,8 @@
 // game/storage.ts
 // Save / load to localStorage. Everything is wrapped in try/catch because
 // localStorage can be blocked (private mode) or contain broken data.
-import type { GameState, GameStatus } from "./type";
+import { CLUES, GAME_DURATION, HINTS, HOTSPOTS_BY_ID, ITEMS, MAX_HINTS, PUZZLES } from "./data";
+import type { ClueId, FlagId, GameState, GameStatus, HotspotId, ItemId, PuzzleId } from "./type";
 
 const SAVE_VERSION = 1; // bump this if GameState changes shape
 export const AUTOSAVE_KEY = "station9:autosave";
@@ -31,9 +32,11 @@ export function loadGame(key: string): GameState | null {
   try {
     const raw = localStorage.getItem(key);
     if (!raw) return null;
-    const file = JSON.parse(raw) as Partial<SaveFile>;
-    if (file.version !== SAVE_VERSION || !isValidState(file.state)) return null;
-    return file.state;
+    const file: unknown = JSON.parse(raw);
+    if (typeof file !== "object" || file === null) return null;
+    const { version, state } = file as Record<string, unknown>;
+    if (version !== SAVE_VERSION) return null;
+    return parseState(state);
   } catch {
     return null; // broken JSON → act like there's no save
   }
@@ -47,20 +50,75 @@ export function clearSave(key: string): void {
   }
 }
 
-const STATUSES: GameStatus[] = ["idle", "playing", "won", "lost"];
+// ---------- Validation ----------
+// A save is only accepted if EVERY value is one the game itself could have produced:
+// known ids only, numbers inside their limits. Anything else counts as "no save",
+// so a tampered or outdated save can never crash the UI (e.g. CLUES["fake"].title).
 
-/** Type guard: checks the shape so a tampered save can't crash the game. */
-function isValidState(value: unknown): value is GameState {
-  if (typeof value !== "object" || value === null) return false;
-  const s = value as Record<string, unknown>;
+const STATUSES: readonly GameStatus[] = ["idle", "playing", "won", "lost"];
+const FLAGS: readonly FlagId[] = ["power-on"];
+const ITEM_IDS = Object.keys(ITEMS) as ItemId[];
+const CLUE_IDS = Object.keys(CLUES) as ClueId[];
+const PUZZLE_IDS = Object.keys(PUZZLES) as PuzzleId[];
+const HOTSPOT_IDS = Object.keys(HOTSPOTS_BY_ID) as HotspotId[];
+const HINT_TEXTS = HINTS.map((h) => h.text);
+
+/** Is `value` one of the `allowed` values? */
+function isOneOf<T extends string>(value: unknown, allowed: readonly T[]): value is T {
+  return typeof value === "string" && (allowed as readonly string[]).includes(value);
+}
+
+/** Whole number between min and max (inclusive)? */
+function isIntInRange(value: unknown, min: number, max: number): value is number {
+  return typeof value === "number" && Number.isInteger(value) && value >= min && value <= max;
+}
+
+/** An array whose every entry is one of `allowed`, with no duplicates. */
+function isListOf<T extends string>(value: unknown, allowed: readonly T[]): value is T[] {
   return (
-    STATUSES.includes(s.status as GameStatus) &&
-    typeof s.timeLeft === "number" &&
-    s.timeLeft >= 0 &&
-    typeof s.hintsUsed === "number" &&
-    typeof s.wrongAttempts === "number" &&
-    ["inventory", "clues", "solvedPuzzles", "flags", "inspected", "usedOn", "revealedHints"].every(
-      (k) => Array.isArray(s[k]),
-    )
+    Array.isArray(value) &&
+    value.every((v) => isOneOf(v, allowed)) &&
+    new Set(value).size === value.length
   );
+}
+
+/** Checks a loaded value and returns a clean GameState (only known fields), or null. */
+export function parseState(value: unknown): GameState | null {
+  if (typeof value !== "object" || value === null) return null;
+  const { status, timeLeft, hintsUsed, wrongAttempts, inventory, clues, solvedPuzzles, flags, inspected, usedOn, revealedHints } =
+    value as Record<string, unknown>;
+
+  if (
+    !isOneOf(status, STATUSES) ||
+    !isIntInRange(timeLeft, 0, GAME_DURATION) ||
+    !isIntInRange(hintsUsed, 0, MAX_HINTS) ||
+    !isIntInRange(wrongAttempts, 0, Number.MAX_SAFE_INTEGER) ||
+    !isListOf(inventory, ITEM_IDS) ||
+    !isListOf(clues, CLUE_IDS) ||
+    !isListOf(solvedPuzzles, PUZZLE_IDS) ||
+    !isListOf(flags, FLAGS) ||
+    !isListOf(inspected, HOTSPOT_IDS) ||
+    !isListOf(usedOn, HOTSPOT_IDS) ||
+    !isListOf(revealedHints, HINT_TEXTS) ||
+    revealedHints.length > hintsUsed // every revealed hint was paid for with one hint use
+  ) {
+    return null;
+  }
+
+  // Build a fresh object: extra keys in the save are dropped, UI-only bits reset.
+  return {
+    status,
+    timeLeft,
+    inventory,
+    selectedItem: null,
+    clues,
+    solvedPuzzles,
+    flags,
+    inspected,
+    usedOn,
+    hintsUsed,
+    revealedHints,
+    wrongAttempts,
+    feedback: null,
+  };
 }

@@ -1,15 +1,17 @@
 # Testing Approach & Edge Cases
 
 ## 1. Automated tests (`npm test`)
-`game/reducer.test.ts` (22 tests) checks the game rules directly, with no UI:
+`game/reducer.test.ts` (29 tests) checks the game rules directly, with no UI:
 - The full winning path ends in `won`; answers ignore spaces and letter case
-- Correct answers are rejected when prerequisites are missing (no bypass)
+- Correct answers are rejected when prerequisites are missing (no bypass): the keypad needs both the note and the plaque's year, the door needs power AND the terminal's code, and the locked message names what's missing
 - A puzzle can't be solved twice
 - Items: unowned items can't be selected, the selected item toggles, wrong items give an error, the fuse is consumed, the flashlight is kept, clues aren't duplicated
-- Wrong answers are counted
+- Wrong answers are counted and cost 10 seconds each (anti brute-force), can cause a loss at 0 seconds, and answers to a locked puzzle cost nothing
 - Timer: one second per tick, 0 → `lost`, ticks and clicks are ignored before start and after the end
 - Hints: follow progress, cost time, are limited to 3, aren't charged twice, can cause a loss at 0 seconds
-- Save/load: a save restores progress; corrupted or tampered saves are treated as no save
+- Save/load: a save restores progress; corrupted saves, unknown ids, duplicates and out-of-range numbers are treated as no save; unknown fields are dropped
+
+`app/error.tsx` is the safety net for anything the tests miss: if the game throws while rendering, it shows a "System failure" screen, deletes the autosave so "Continue" can't crash again, and offers a restart.
 
 **Why test the reducer?** All rules live in one pure function, so testing it covers the important logic quickly.
 

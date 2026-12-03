@@ -14,11 +14,16 @@ export type HotspotId =
   | "door";
 
   // ---------- Rules ----------
-/** A prerequisite. Something must be true before the player can interact. */
-export type Condition =
+/**
+ * A prerequisite. Something must be true before the player can interact.
+ * `message` (optional) explains what's missing when THIS condition is the first one
+ * not met; otherwise the hotspot's `lockedMessage` is shown.
+ */
+export type Condition = (
   | { type: "clue"; id: ClueId }
   | { type: "puzzle"; id: PuzzleId }
-  | { type: "flag"; id: FlagId };
+  | { type: "flag"; id: FlagId }
+) & { message?: string };
 
 /** What the player receives. */
 export interface Reward {

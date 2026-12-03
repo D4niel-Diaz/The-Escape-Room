@@ -1,7 +1,7 @@
 // game/reducer.test.ts — run with: npm test
 // These tests check the game RULES without any UI.
 import { describe, expect, it } from "vitest";
-import { GAME_DURATION, HINT_PENALTY, MAX_HINTS } from "./data";
+import { GAME_DURATION, HINT_PENALTY, MAX_HINTS, WRONG_ANSWER_PENALTY } from "./data";
 import { createInitialState, gameReducer } from "./reducer";
 import { getNextHint } from "./rules";
 import { loadGame, saveGame } from "./storage";
@@ -34,6 +34,7 @@ describe("full playthrough", () => {
   it("accepts answers with different spacing and case", () => {
     const s = play([
       { type: "INSPECT", hotspotId: "poster" },
+      { type: "INSPECT", hotspotId: "plaque" },
       { type: "SUBMIT_PUZZLE", puzzleId: "keypad", answer: " 19 87 " },
     ]);
     expect(s.solvedPuzzles).toContain("keypad");
@@ -47,9 +48,26 @@ describe("prerequisites cannot be bypassed", () => {
     expect(s.feedback?.type).toBe("error");
   });
 
+  it("rejects the keypad code with the note but without the plaque's year", () => {
+    const s = play([
+      { type: "INSPECT", hotspotId: "poster" },
+      { type: "SUBMIT_PUZZLE", puzzleId: "keypad", answer: "1987" },
+    ]);
+    expect(s.solvedPuzzles).not.toContain("keypad");
+    expect(s.feedback?.message).toMatch(/year the station was founded/);
+  });
+
   it("rejects the door code without power", () => {
     const s = play([{ type: "SUBMIT_PUZZLE", puzzleId: "door-dial", answer: "407" }]);
     expect(s.status).toBe("playing");
+    expect(s.feedback?.message).toMatch(/needs power/);
+  });
+
+  it("rejects the door code with power but without reading the terminal", () => {
+    const powered = play(WINNING_PATH.slice(0, 8)); // everything up to the fuse box
+    const s = gameReducer(powered, { type: "SUBMIT_PUZZLE", puzzleId: "door-dial", answer: "407" });
+    expect(s.status).toBe("playing");
+    expect(s.feedback?.message).toMatch(/override code/); // the reason for the missing clue, not "needs power"
   });
 
   it("terminal gives no clue without power", () => {
@@ -107,13 +125,33 @@ describe("items", () => {
 });
 
 describe("puzzles", () => {
-  it("counts wrong answers", () => {
+  const UNLOCKED_DESK: GameAction[] = [
+    { type: "INSPECT", hotspotId: "poster" },
+    { type: "INSPECT", hotspotId: "plaque" },
+  ];
+
+  it("counts wrong answers and charges time for each one", () => {
     const s = play([
-      { type: "INSPECT", hotspotId: "poster" },
+      ...UNLOCKED_DESK,
       { type: "SUBMIT_PUZZLE", puzzleId: "keypad", answer: "0000" },
+      { type: "SUBMIT_PUZZLE", puzzleId: "keypad", answer: "1111" },
     ]);
-    expect(s.wrongAttempts).toBe(1);
+    expect(s.wrongAttempts).toBe(2);
+    expect(s.timeLeft).toBe(GAME_DURATION - 2 * WRONG_ANSWER_PENALTY);
     expect(s.solvedPuzzles).toEqual([]);
+  });
+
+  it("loses if a wrong answer uses up the last seconds", () => {
+    const start = play(UNLOCKED_DESK, { ...createInitialState("playing"), timeLeft: WRONG_ANSWER_PENALTY });
+    const s = gameReducer(start, { type: "SUBMIT_PUZZLE", puzzleId: "keypad", answer: "0000" });
+    expect(s.timeLeft).toBe(0);
+    expect(s.status).toBe("lost");
+  });
+
+  it("does not charge time for an answer to a locked puzzle", () => {
+    const s = play([{ type: "SUBMIT_PUZZLE", puzzleId: "keypad", answer: "0000" }]);
+    expect(s.timeLeft).toBe(GAME_DURATION);
+    expect(s.wrongAttempts).toBe(0);
   });
 });
 
@@ -210,5 +248,38 @@ describe("save and load", () => {
     expect(loadGame("test")).toBeNull();
     store.set("test", JSON.stringify({ version: 1, state: { status: "hacked" } }));
     expect(loadGame("test")).toBeNull();
+  });
+
+  /** Save a valid state with some fields replaced, then try to load it. */
+  function loadTampered(changes: Record<string, unknown>) {
+    const store = mockStorage();
+    const state = { ...play(WINNING_PATH.slice(0, 3)), ...changes };
+    store.set("test", JSON.stringify({ version: 1, savedAt: 0, state }));
+    return loadGame("test");
+  }
+
+  it("rejects saves with unknown ids (they would crash the UI)", () => {
+    expect(loadTampered({ clues: ["fake-clue"] })).toBeNull();
+    expect(loadTampered({ inventory: ["bogus-item"] })).toBeNull();
+    expect(loadTampered({ solvedPuzzles: ["nope"] })).toBeNull();
+    expect(loadTampered({ flags: ["god-mode"] })).toBeNull();
+    expect(loadTampered({ inspected: ["ceiling"] })).toBeNull();
+    expect(loadTampered({ revealedHints: ["made-up hint"] })).toBeNull();
+    expect(loadTampered({ clues: ["desk-note", "desk-note"] })).toBeNull(); // duplicates
+  });
+
+  it("rejects saves with numbers outside their limits", () => {
+    expect(loadTampered({ hintsUsed: -7 })).toBeNull(); // would give 10 hints
+    expect(loadTampered({ hintsUsed: MAX_HINTS + 1 })).toBeNull();
+    expect(loadTampered({ timeLeft: GAME_DURATION + 1 })).toBeNull();
+    expect(loadTampered({ timeLeft: 12.5 })).toBeNull();
+    expect(loadTampered({ wrongAttempts: -1 })).toBeNull();
+    expect(loadTampered({ hintsUsed: 0, revealedHints: [getNextHint(createInitialState()).text] })).toBeNull();
+  });
+
+  it("drops unknown fields from a valid save", () => {
+    const loaded = loadTampered({ cheat: true });
+    expect(loaded).not.toBeNull();
+    expect(loaded).not.toHaveProperty("cheat");
   });
 });

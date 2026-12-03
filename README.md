@@ -23,6 +23,7 @@ npm run build   # production build
 3. Click an inventory item to select it, then click an object to use it. Click ⓘ to inspect an item.
 4. Solve the puzzles and escape before the timer hits 00:00.
 5. Hints are limited (3) and cost 30 seconds each.
+6. Wrong puzzle answers cost 10 seconds each, so guessing codes is risky.
 
 ## Features (requirements → implementation)
 | ID | Requirement | Where |

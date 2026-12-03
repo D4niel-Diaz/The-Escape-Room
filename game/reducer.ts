@@ -10,8 +10,9 @@ import {
   ITEMS,
   MAX_HINTS,
   PUZZLES,
+  WRONG_ANSWER_PENALTY,
 } from "./data";
-import { applyReward, describeReward, getNextHint, meetsAll, normalizeAnswer } from "./rules";
+import { applyReward, describeReward, getNextHint, lockedReason, meetsAll, normalizeAnswer } from "./rules";
 import type { FeedbackType, GameAction, GameState, GameStatus } from "./type";
 
 export function createInitialState(status: GameStatus = "idle"): GameState {
@@ -71,7 +72,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       const hotspot = HOTSPOTS_BY_ID[action.hotspotId];
       // 1. Locked? Say why, and change nothing else.
       if (!meetsAll(state, hotspot.requires)) {
-        return withFeedback(state, "error", hotspot.lockedMessage ?? "It won't budge.");
+        return withFeedback(state, "error", lockedReason(state, hotspot, "It won't budge."));
       }
       // 2. First time inspecting? Give the one-time reward.
       if (hotspot.reveals && !state.inspected.includes(hotspot.id)) {
@@ -98,7 +99,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       const accepts = hotspot.acceptsItem;
 
       if (!meetsAll(state, hotspot.requires)) {
-        return withFeedback(state, "error", hotspot.lockedMessage ?? "You can't reach it.");
+        return withFeedback(state, "error", lockedReason(state, hotspot, "You can't reach it."));
       }
       if (!accepts || accepts.itemId !== itemId) {
         return withFeedback(
@@ -131,14 +132,21 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       // Anti-bypass: the puzzle's object must be unlocked.
       const hotspot = HOTSPOTS.find((h) => h.puzzleId === puzzle.id);
       if (hotspot && !meetsAll(state, hotspot.requires)) {
-        return withFeedback(state, "error", hotspot.lockedMessage ?? "It's locked.");
+        return withFeedback(state, "error", lockedReason(state, hotspot, "It's locked."));
       }
 
       if (normalizeAnswer(action.answer) !== normalizeAnswer(puzzle.answer)) {
+        // Anti brute-force: every wrong answer costs oxygen, and can end the game.
+        const timeLeft = Math.max(0, state.timeLeft - WRONG_ANSWER_PENALTY);
         return withFeedback(
-          { ...state, wrongAttempts: state.wrongAttempts + 1 },
+          {
+            ...state,
+            wrongAttempts: state.wrongAttempts + 1,
+            timeLeft,
+            status: timeLeft === 0 ? "lost" : state.status,
+          },
           "error",
-          "Incorrect. Nothing happens.",
+          `Incorrect. The lock vents oxygen: −${WRONG_ANSWER_PENALTY}s.`,
         );
       }
 
