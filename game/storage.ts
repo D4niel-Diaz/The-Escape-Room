@@ -50,6 +50,19 @@ export function clearSave(key: string): void {
   }
 }
 
+/** Seconds since this save was written (0 if unknown or the clock looks wrong). */
+export function secondsSinceSave(key: string): number {
+  try {
+    const file: unknown = JSON.parse(localStorage.getItem(key) ?? "null");
+    if (typeof file !== "object" || file === null) return 0;
+    const { savedAt } = file as Record<string, unknown>;
+    if (typeof savedAt !== "number") return 0;
+    return Math.max(0, Math.floor((Date.now() - savedAt) / 1000));
+  } catch {
+    return 0;
+  }
+}
+
 // ---------- Validation ----------
 // A save is only accepted if EVERY value is one the game itself could have produced:
 // known ids only, numbers inside their limits. Anything else counts as "no save",

@@ -1,7 +1,7 @@
 // ---------- IDs ----------
 export type ItemId = "uv-flashlight" | "fuse";
 export type ClueId = "desk-note" | "plaque-year" | "wire-order" | "door-code";
-export type PuzzleId = "keypad" | "wires" | "door-dial";
+export type PuzzleId = "keypad" | "wires" | "door-switches";
 export type FlagId = "power-on";
 export type HotspotId =
   | "poster"
@@ -49,7 +49,7 @@ export interface Clue {
   text: string;
 }
 
-export type PuzzleKind = "keypad" | "wires" | "dial";
+export type PuzzleKind = "keypad" | "wires" | "switches";
 
 export interface Puzzle {
   id: PuzzleId;
@@ -116,7 +116,7 @@ export interface Hint {
 
 // ---------- Runtime state ----------
 export type GameStatus = "idle" | "playing" | "won" | "lost";
-export type FeedbackType = "success" | "error" | "info";
+export type FeedbackType = "success" | "error" | "wrong" | "info"; // error = locked, wrong = bad answer/item
 
 export interface Feedback {
   id: number; // goes up each time, so the UI knows it's a NEW message
@@ -147,6 +147,6 @@ export type GameAction =
   | { type: "USE_ITEM_ON"; hotspotId: HotspotId }
   | { type: "SUBMIT_PUZZLE"; puzzleId: PuzzleId; answer: string }
   | { type: "USE_HINT" }
-  | { type: "TICK" }
+  | { type: "TICK"; seconds: number }
   | { type: "LOAD"; state: GameState }
   | { type: "RESTART" };

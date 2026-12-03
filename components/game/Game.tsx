@@ -13,6 +13,7 @@ import { Timer } from "./Timer";
 /** Top-level screen switcher: loading → landing → playing → end. */
 export function Game() {
   const { state } = useGame();
+  const ended = state.status === "won" || state.status === "lost";
 
   // Loading screen, then the landing page with START GAME.
   if (state.status === "idle") return <EntryFlow />;
@@ -22,7 +23,7 @@ export function Game() {
     // Tablet and phone: normal page flow (room, clues, inventory).
     <main className="flex min-h-dvh flex-col bg-navy text-ink lg:h-dvh lg:overflow-hidden">
       <FeedbackToaster />
-      <div className="screen-enter flex flex-1 flex-col gap-3 p-2 sm:p-3 lg:min-h-0">
+      <div inert={ended} className="screen-enter flex flex-1 flex-col gap-3 p-2 sm:p-3 lg:min-h-0">
         <header className="panel flex flex-wrap items-center gap-x-4 gap-y-2 overflow-hidden p-1.5 pr-2 md:flex-nowrap md:gap-x-5 lg:gap-x-6">
           <h1 className="angled-tag self-stretch rounded-l-xs">Station 9</h1>
           <Timer />
@@ -47,7 +48,7 @@ export function Game() {
         </div>
       </div>
 
-      {(state.status === "won" || state.status === "lost") && <EndScreen />}
+      {ended && <EndScreen />}
     </main>
   );
 }

@@ -23,7 +23,7 @@ const WINNING_PATH: GameAction[] = [
   { type: "SELECT_ITEM", itemId: "fuse" },
   { type: "USE_ITEM_ON", hotspotId: "fuse-box" },
   { type: "INSPECT", hotspotId: "terminal" },
-  { type: "SUBMIT_PUZZLE", puzzleId: "door-dial", answer: "407" },
+  { type: "SUBMIT_PUZZLE", puzzleId: "door-switches", answer: "1011"},
 ];
 
 describe("full playthrough", () => {
@@ -58,14 +58,14 @@ describe("prerequisites cannot be bypassed", () => {
   });
 
   it("rejects the door code without power", () => {
-    const s = play([{ type: "SUBMIT_PUZZLE", puzzleId: "door-dial", answer: "407" }]);
+    const s = play([{ type: "SUBMIT_PUZZLE",puzzleId: "door-switches", answer: "1011"}]);
     expect(s.status).toBe("playing");
     expect(s.feedback?.message).toMatch(/needs power/);
   });
 
   it("rejects the door code with power but without reading the terminal", () => {
     const powered = play(WINNING_PATH.slice(0, 8)); // everything up to the fuse box
-    const s = gameReducer(powered, { type: "SUBMIT_PUZZLE", puzzleId: "door-dial", answer: "407" });
+    const s = gameReducer(powered, { type: "SUBMIT_PUZZLE",puzzleId: "door-switches", answer: "1011"});
     expect(s.status).toBe("playing");
     expect(s.feedback?.message).toMatch(/override code/); // the reason for the missing clue, not "needs power"
   });
@@ -105,7 +105,7 @@ describe("items", () => {
     ]);
     expect(s.flags).not.toContain("power-on");
     expect(s.selectedItem).toBeNull();
-    expect(s.feedback?.type).toBe("error");
+    expect(s.feedback?.type).toBe("wrong");
   });
 
   it("consumes the fuse after use but keeps the flashlight", () => {
@@ -157,11 +157,11 @@ describe("puzzles", () => {
 
 describe("timer", () => {
   it("counts down one second per tick", () => {
-    expect(play([{ type: "TICK" }]).timeLeft).toBe(GAME_DURATION - 1);
+    expect(play([{ type: "TICK", seconds: 1 }]).timeLeft).toBe(GAME_DURATION - 1);
   });
 
   it("loses when time reaches zero", () => {
-    const s = play([{ type: "TICK" }], { ...createInitialState("playing"), timeLeft: 1 });
+    const s = play([{ type: "TICK", seconds: 1 }], { ...createInitialState("playing"), timeLeft: 1 });
     expect(s.status).toBe("lost");
     expect(s.timeLeft).toBe(0);
   });
@@ -173,7 +173,16 @@ describe("timer", () => {
 
   it("ignores ticks before the game starts", () => {
     const idle = createInitialState();
-    expect(gameReducer(idle, { type: "TICK" })).toBe(idle);
+    expect(gameReducer(idle, { type: "TICK", seconds: 1 })).toBe(idle);
+  });
+
+  it("counts several real seconds in one tick", () => {
+    expect(play([{ type: "TICK", seconds: 5 }]).timeLeft).toBe(GAME_DURATION - 5);
+  });
+
+  it("loading a running game with no time left ends it", () => {
+    const s = gameReducer(createInitialState(), { type: "LOAD", state: { ...createInitialState("playing"), timeLeft: 0 } });
+    expect(s.status).toBe("lost");
   });
 });
 

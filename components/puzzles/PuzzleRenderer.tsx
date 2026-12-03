@@ -1,7 +1,7 @@
 // components/puzzles/PuzzleRenderer.tsx
 "use client";
 import type { Puzzle } from "@/game/type";
-import { CodeDial } from "./CodeDial";
+import { SwitchPanel } from "./SwitchPanel";
 import { Keypad } from "./Keypad";
 import { WirePanel } from "./WirePanel";
 
@@ -17,7 +17,7 @@ export function PuzzleRenderer({ puzzle, onSubmit }: PuzzleRendererProps) {
       return <Keypad length={puzzle.answer.length} onSubmit={onSubmit} />;
     case "wires":
       return <WirePanel onSubmit={onSubmit} />;
-    case "dial":
-      return <CodeDial digits={puzzle.answer.length} onSubmit={onSubmit} />;
+    case "switches":
+      return <SwitchPanel count={puzzle.answer.length} onSubmit={onSubmit} />;
   }
 }

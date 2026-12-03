@@ -45,7 +45,7 @@ export const CLUES: Record<ClueId, Clue> = {
   "door-code": {
     id: "door-code",
     title: "Terminal message",
-    text: "EMERGENCY OVERRIDE CODE: 4 - 0 - 7",
+    text: "EMERGENCY OVERRIDE: switches UP · DOWN · UP · UP",
   },
 };
 
@@ -68,11 +68,11 @@ answer: "1987",
     reward: { items: ["fuse"] },
     successMessage: "Sparks fly and the cabinet opens. You found a spare fuse!",
   },
-  "door-dial": {
-    id: "door-dial",
+  "door-switches": {
+    id: "door-switches",
     title: "Door Override Dial",
-    kind: "dial",
-    answer: "407",
+    kind: "switches",
+    answer: "1011", // UP DOWN UP UP (1 = up)
     reward: {},
     successMessage: "The door hisses open. You're free!",
     winsGame: true,
@@ -159,7 +159,7 @@ export const HOTSPOTS: Hotspot[] = [
     id: "door",
     name: "Exit Door",
     position: { x: 93.7, y: 52.7, w: 12.6, h: 79.7 },
-    description: "A heavy blast door with a 3-digit override dial.",
+    description: "A heavy blast door with four override switches.",
     requires: [
       { type: "flag", id: "power-on" },
       {
@@ -169,7 +169,7 @@ export const HOTSPOTS: Hotspot[] = [
       },
     ],
     lockedMessage: "The door panel is dark. It needs power.",
-    puzzleId: "door-dial",
+    puzzleId: "door-switches",
   },
 ];
 
@@ -185,5 +185,5 @@ export const HINTS: Hint[] = [
   { text: "Match each wire color to the number written on the wall.", doneWhen: { type: "puzzle", id: "wires" } },
   { text: "Select the fuse, then click the fuse box.", doneWhen: { type: "flag", id: "power-on" } },
 { text: "Now that there's power, check the terminal.", doneWhen: { type: "clue", id: "door-code" } },
-  { text: "Enter the override code on the exit door.", doneWhen: { type: "puzzle", id: "door-dial" } },
+  { text: "Set the door switches to match the terminal message.", doneWhen: { type: "puzzle", id: "door-switches" } },
 ];

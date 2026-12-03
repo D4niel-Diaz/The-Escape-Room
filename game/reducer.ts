@@ -59,11 +59,15 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
     case "RESTART":
       return createInitialState("playing");
 
-    case "LOAD":
-      return { ...action.state, selectedItem: null, feedback: null };
+    case "LOAD": {
+      const loaded: GameState = { ...action.state, selectedItem: null, feedback: null };
+      // Time ran out while the player was away: the game is already over.
+      if (loaded.status === "playing" && loaded.timeLeft <= 0) return { ...loaded, timeLeft: 0, status: "lost" };
+      return loaded;
+    }
 
     case "TICK": {
-      const timeLeft = state.timeLeft - 1;
+      const timeLeft = state.timeLeft - action.seconds;
       if (timeLeft <= 0) return { ...state, timeLeft: 0, status: "lost" };
       return { ...state, timeLeft };
     }
@@ -104,8 +108,8 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       if (!accepts || accepts.itemId !== itemId) {
         return withFeedback(
           { ...state, selectedItem: null },
-          "error",
-          `The ${ITEMS[itemId].name} doesn't do anything here.`,
+          "wrong",
+          `Nothing happens. The ${ITEMS[itemId].name} doesn't do anything here.`,
         );
       }
       if (state.usedOn.includes(hotspot.id)) {
@@ -145,7 +149,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
             timeLeft,
             status: timeLeft === 0 ? "lost" : state.status,
           },
-          "error",
+          "wrong",
           `Incorrect. The lock vents oxygen: −${WRONG_ANSWER_PENALTY}s.`,
         );
       }

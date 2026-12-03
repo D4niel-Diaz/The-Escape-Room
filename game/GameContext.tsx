@@ -1,9 +1,9 @@
 // game/GameContext.tsx
 "use client";
-import { createContext, useCallback, useContext, useEffect, useReducer, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useReducer, useState, useRef} from "react";
 import { useInterval } from "@/hooks/useInterval";
 import { createInitialState, gameReducer } from "./reducer";
-import { AUTOSAVE_KEY, MANUAL_SAVE_KEY, clearSave, loadGame, saveGame } from "./storage";
+import { AUTOSAVE_KEY, MANUAL_SAVE_KEY, clearSave, loadGame, saveGame, secondsSinceSave } from "./storage";
 import type { GameAction, GameState } from "./type";
 
 interface GameContextValue {
@@ -26,8 +26,21 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     setHasAutosave(loadGame(AUTOSAVE_KEY) !== null);
   }, []);
 
-  // Tick every second while playing. Pause (null) otherwise.
-  useInterval(() => dispatch({ type: "TICK" }), state.status === "playing" ? 1000 : null);
+  // Count REAL seconds (Date.now), not interval calls: browsers slow down timers in
+  // background tabs, so counting calls would drift. Checking every 250 ms keeps it smooth.
+  const lastTickAt = useRef<number | null>(null);
+  useEffect(() => {
+    lastTickAt.current = state.status === "playing" ? Date.now() : null;
+  }, [state.status]);
+
+  useInterval(() => {
+    if (lastTickAt.current === null) return;
+    const seconds = Math.floor((Date.now() - lastTickAt.current) / 1000);
+    if (seconds > 0) {
+      lastTickAt.current += seconds * 1000; // keep the leftover milliseconds
+      dispatch({ type: "TICK", seconds });
+    }
+  }, state.status === "playing" ? 250 : null);
 
   // Autosave on every change while playing. Delete it when the game ends.
   useEffect(() => {
@@ -40,8 +53,13 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
 
   const continueGame = useCallback(() => {
     const saved = loadGame(AUTOSAVE_KEY);
-    if (saved) dispatch({ type: "LOAD", state: saved });
-    else dispatch({ type: "START" });
+    if (!saved) {
+      dispatch({ type: "START" });
+      return;
+    }
+    // The station doesn't wait: time spent away (refresh, closed tab) still counts.
+    const away = saved.status === "playing" ? secondsSinceSave(AUTOSAVE_KEY) : 0;
+    dispatch({ type: "LOAD", state: { ...saved, timeLeft: Math.max(0, saved.timeLeft - away) } });
   }, []);
 
   const saveManually = useCallback(() => saveGame(MANUAL_SAVE_KEY, state), [state]);
