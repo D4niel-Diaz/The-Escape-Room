@@ -28,10 +28,13 @@ export interface Reward {
 }
 
 // ---------- Static game content ----------
+/** A file in /public/art, e.g. "/art/items/fuse.webp". */
+export type ArtPath = `/art/${string}`;
+
 export interface Item {
   id: ItemId;
   name: string;
-  icon: string;
+  icon: ArtPath; // image path, shown with next/image
   description: string;
 }
 
@@ -53,11 +56,18 @@ export interface Puzzle {
   winsGame?: boolean;
 }
 
+/** Clickable area on the room picture, in percent of it (0–100). x, y = CENTER point. */
+export interface HotspotArea {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
 export interface Hotspot {
   id: HotspotId;
   name: string;
-  icon: string;
-  position: { x: number; y: number }; // percent, 0–100
+  position: HotspotArea; // where it sits on room-bg (tune with ?debug=hotspots)
   description: string;
   requires?: Condition[];   // all must be true to interact
   lockedMessage?: string;

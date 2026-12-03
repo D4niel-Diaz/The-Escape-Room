@@ -3,6 +3,13 @@
 // The files the loading screen preloads before the landing page.
 // Data only: the loading logic lives in hooks/useAssetLoader.ts.
 // ============================================================
+import { ART } from "./art";
+
+/** `sizes` for the landing hero (shared with StartScreen.tsx so the preload matches): 75% wide from 1024px. */
+export const LANDING_IMAGE_SIZES = "(min-width: 1024px) 75vw, 100vw";
+
+/** `sizes` for the room picture (shared with Room.tsx so the preload matches). */
+export const ROOM_IMAGE_SIZES = "(min-width: 1024px) 860px, (min-width: 768px) 100vw, 720px";
 
 export type AssetKind = "image" | "audio" | "font";
 
@@ -15,6 +22,13 @@ export interface Asset {
   src: string;
   /** How much this file counts toward the progress bar. Default 1. Give big files more. */
   weight?: number;
+  /** A missing optional file counts as loaded (the UI shows a placeholder instead). */
+  optional?: boolean;
+  /**
+   * image only: preload it the way next/image will request it (same srcset),
+   * so the screen shows it instantly. Pass the same `sizes` as the <ArtImage>.
+   */
+  nextImageSizes?: string;
 }
 
 /**
@@ -25,7 +39,11 @@ export interface Asset {
  *
  * Fonts loaded with next/font (in app/layout.tsx) are waited for automatically.
  */
-export const GAME_ASSETS: Asset[] = [];
+export const GAME_ASSETS: Asset[] = [
+  // Artwork for the next screens (landing page, room). Optional: a missing file never blocks the game.
+  { kind: "image", src: ART.landing.src, nextImageSizes: LANDING_IMAGE_SIZES, optional: true, weight: 2 },
+  { kind: "image", src: ART.room.src, nextImageSizes: ROOM_IMAGE_SIZES, optional: true, weight: 2 },
+];
 
 /**
  * The list to load for one attempt.

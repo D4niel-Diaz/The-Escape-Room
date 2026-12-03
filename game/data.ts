@@ -13,13 +13,13 @@ export const ITEMS: Record<ItemId, Item> = {
   "uv-flashlight": {
     id: "uv-flashlight",
     name: "UV Flashlight",
-    icon: "🔦",
+    icon: "/art/items/uv-flashlight.webp",
     description: "A small ultraviolet torch. It shows invisible ink.",
   },
   fuse: {
     id: "fuse",
     name: "Spare Fuse",
-    icon: "🔌",
+    icon: "/art/items/fuse.webp",
     description: "A 30A replacement fuse. It's still in good condition.",
   },
 };
@@ -61,7 +61,7 @@ answer: "1987",
   },
   wires: {
     id: "wires",
-    title: "Cabinet Wiring Panel",
+    title: "Wire Connection Panel",
     kind: "wires",
     answer: "red-3,blue-1,yellow-2", // the format the WirePanel will produce
     reward: { items: ["fuse"] },
@@ -79,28 +79,27 @@ answer: "1987",
 };
 
 // ---------- Hotspots ----------
+// position: CENTER x, y and size w, h in percent of room-bg. Open the game with
+// ?debug=hotspots to see the outlines over the picture and fine-tune these numbers.
 export const HOTSPOTS: Hotspot[] = [
   {
     id: "poster",
     name: "Old Poster",
-    icon: "🖼️",
-    position: { x: 14, y: 28 },
+    position: { x: 15.2, y: 34.5, w: 14.7, h: 32.7 },
     description: "A faded safety poster. One corner is peeling. Behind it you find a sticky note.",
     reveals: { clues: ["desk-note"] },
   },
   {
     id: "plaque",
     name: "Brass Plaque",
-    icon: "🏷️",
-    position: { x: 38, y: 18 },
+    position: { x: 30, y: 21.2, w: 8.2, h: 8.3 },
     description: "A dusty plaque is screwed into the wall.",
     reveals: { clues: ["plaque-year"] },
   },
   {
     id: "desk",
     name: "Locked Desk",
-    icon: "🗄️",
-    position: { x: 22, y: 72 },
+    position: { x: 21.7, y: 74.3, w: 38.6, h: 32.1 },
     description: "The top drawer has a 4-digit keypad lock.",
     requires: [{ type: "clue", id: "desk-note" }],
     lockedMessage: "A keypad lock. You have no idea what the code is… yet.",
@@ -109,8 +108,7 @@ export const HOTSPOTS: Hotspot[] = [
   {
     id: "wall",
     name: "Clean Wall",
-    icon: "🧱",
-    position: { x: 62, y: 30 },
+    position: { x: 49.5, y: 35.3, w: 19.4, h: 29.2 },
     description: "This part of the wall is suspiciously clean, as if someone wrote on it and wiped it.",
     acceptsItem: {
       itemId: "uv-flashlight",
@@ -122,8 +120,7 @@ export const HOTSPOTS: Hotspot[] = [
   {
     id: "cabinet",
     name: "Wiring Cabinet",
-    icon: "🧰",
-    position: { x: 50, y: 70 },
+    position: { x: 52.3, y: 71.3, w: 15.4, h: 31.3 },
     description: "Three loose wires and three numbered terminals.",
     requires: [{ type: "clue", id: "wire-order" }],
     lockedMessage: "Loose wires everywhere. Connecting them randomly could be dangerous.",
@@ -132,8 +129,7 @@ export const HOTSPOTS: Hotspot[] = [
   {
     id: "fuse-box",
     name: "Fuse Box",
-    icon: "⚡",
-    position: { x: 78, y: 62 },
+    position: { x: 66.2, y: 42.3, w: 8.3, h: 19.7 },
     description: "The main fuse is burnt out. The station has no power.",
     acceptsItem: {
       itemId: "fuse",
@@ -145,8 +141,7 @@ export const HOTSPOTS: Hotspot[] = [
   {
     id: "terminal",
     name: "Computer Terminal",
-    icon: "🖥️",
-    position: { x: 84, y: 30 },
+    position: { x: 78.6, y: 27.9, w: 12.3, h: 23.9 },
     description: "The terminal boots up and shows a message.",
     requires: [{ type: "flag", id: "power-on" }],
     lockedMessage: "The screen is dead. There's no power.",
@@ -155,8 +150,7 @@ export const HOTSPOTS: Hotspot[] = [
   {
     id: "door",
     name: "Exit Door",
-    icon: "🚪",
-    position: { x: 92, y: 78 },
+    position: { x: 93.7, y: 52.7, w: 12.6, h: 79.7 },
     description: "A heavy blast door with a 3-digit override dial.",
     requires: [{ type: "flag", id: "power-on" }],
     lockedMessage: "The door panel is dark. It needs power.",

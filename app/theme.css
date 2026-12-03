@@ -1,195 +1,241 @@
 /* ============================================================
-   Station 9 design tokens
-   Pulled from the landing page (the source of truth) and shared
-   by every screen: loader, landing page and the game itself.
-   Rule: components use these tokens, never raw hex values.
+   Station 9 design tokens (from the UI concept board's style guide)
+   Every screen uses these. Components never use raw hex values.
    ============================================================ */
 
 /* `static`: always emit the variables, so plain CSS can use var(--…) too. */
 @theme static {
-  /* ---------- Night: walls, surfaces, borders, muted text ---------- */
-  --color-night-950: #121829; /* page background (deep navy, not black) */
-  --color-night-900: #1a2237; /* card surface */
-  --color-night-800: #232e4b; /* raised surface, navy clue cards */
-  --color-night-700: #33416a; /* borders, rings, metal */
-  --color-night-300: #aab4d2; /* muted text (7.9:1 on night-950) */
+  /* ---------- Style guide palette ---------- */
+  --color-navy: #0b1020; /* Deep Navy: page background */
+  --color-station: #1f2746; /* Station Blue: panels, cards */
+  --color-orange: #f57f17; /* Accent Orange: primary buttons, tags */
+  --color-danger: #ff3b30; /* Danger Red: errors, low oxygen, failure */
+  --color-cream: #ead9b7; /* Cream: clue paper */
+  --color-muted: #8a93a6; /* Muted Gray: secondary text, disabled (6.3:1 on navy) */
 
-  /* ---------- Lamp: the warm orange accent ---------- */
-  --color-lamp: #f6a04d; /* title, START GAME, focus rings */
-  --color-lamp-hover: #ffb062; /* START GAME hover */
-  --color-lamp-edge: #b8642a; /* START GAME 3D edge, brass edges */
-  --color-lamp-soft: #ffd59a; /* lamp light, brass highlights */
+  /* ---------- Supporting shades (derived from the palette) ---------- */
+  --color-ink: #f3f5fa; /* main text on navy/station */
+  --color-line: #39446e; /* borders on station panels */
+  --color-station-raised: #283258; /* hovered secondary buttons */
+  --color-orange-hover: #ff9433;
+  --color-orange-edge: #b45a0d; /* pressed edge, text on cream */
+  --color-success: #3ddc84; /* "Panel unlocked!" frame (green on the board) */
 
-  /* ---------- Board ---------- */
-  --color-paper: #f3e4c4; /* memo + fuse cards, main text on navy */
-  --color-plum: #4e3650; /* clue-board felt */
-  --color-coral: #ef6f5a; /* pins, red string, "power offline" */
-  --color-leaf: #5fa38a; /* power restored, done */
-  --color-metal: #d8deec; /* fuse glass */
-  --color-dot: rgb(255 255 255 / 0.06); /* dot texture on navy */
+  /* ---------- Wire puzzle ---------- */
+  --color-wire-red: #e53935;
+  --color-wire-blue: #2f74f0;
+  --color-wire-yellow: #f5c518;
 
-  /* ---------- Wires (Panel B on the clue board) ---------- */
-  --color-wire-red: #ef4444;
-  --color-wire-blue: #3b82f6;
-  --color-wire-yellow: #facc15;
-
-  /* ---------- Radius ---------- */
-  --radius-tile: 0.875rem; /* icon tiles, small panels (rounded-xl) */
-  --radius-card: 1.125rem; /* "How to escape" cards (rounded-2xl) */
-  --radius-cta: 1.25rem; /* START GAME */
-  --radius-board: 2rem; /* the clue board, the room scene */
+  /* ---------- Radius (the board is crisp: small radii + chamfered corners) ---------- */
+  --radius-xs: 3px; /* item slots, inputs */
+  --radius-sm: 5px; /* buttons, chips */
+  --radius-md: 8px; /* panels, cards, the room frame */
+  --radius-lg: 12px; /* modals, end screens */
 
   /* ---------- Shadow ---------- */
-  --shadow-card: 0 18px 40px -16px rgb(0 0 0 / 0.55);
-  --shadow-board: 0 25px 50px -12px rgb(0 0 0 / 0.5); /* shadow-2xl shadow-black/50 */
-  --shadow-pin: inset -2px -2px 0 rgb(0 0 0 / 0.25), 0 3px 5px rgb(0 0 0 / 0.4);
+  --shadow-panel: 0 14px 34px -14px rgb(0 0 0 / 0.75);
+  --shadow-glow: 0 0 0 1px var(--color-orange), 0 0 22px color-mix(in srgb, var(--color-orange) 45%, transparent);
+  --shadow-glow-danger: 0 0 0 1px var(--color-danger), 0 0 22px color-mix(in srgb, var(--color-danger) 45%, transparent);
 
   /* ---------- Motion ---------- */
   --ease-snappy: cubic-bezier(0.23, 1, 0.32, 1);
+
+  /* Spacing: Tailwind's 4px scale (p-1 = 4px … p-6 = 24px). Screens use 4 / 8 / 12 / 16 / 24 / 32. */
 }
 
 @theme inline {
-  /* Two fonts only: Fredoka for headings and numbers, Geist for text. */
-  --font-display: var(--font-fredoka), ui-rounded, system-ui, sans-serif;
-  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
+  /* Two fonts only: Orbitron for titles, headings and timer digits; Montserrat for everything else. */
+  --font-display: var(--font-orbitron), "Segoe UI", system-ui, sans-serif;
+  --font-sans: var(--font-montserrat), system-ui, sans-serif;
   --font-heading: var(--font-display);
 }
 
-/* ---------- shadcn/Base UI semantic colours, mapped onto the tokens ----------
-   Dialogs, tooltips, toasts and buttons read these, so they match automatically. */
+/* ---------- shadcn/Base UI semantic colours, mapped onto the tokens ---------- */
 :root,
 .dark {
-  --background: var(--color-night-950);
-  --foreground: var(--color-paper);
-  --card: var(--color-night-900);
-  --card-foreground: var(--color-paper);
-  --popover: var(--color-night-900);
-  --popover-foreground: var(--color-paper);
-  --primary: var(--color-lamp);
-  --primary-foreground: var(--color-night-950);
-  --secondary: var(--color-night-800);
-  --secondary-foreground: var(--color-paper);
-  --muted: var(--color-night-800);
-  --muted-foreground: var(--color-night-300);
-  --accent: var(--color-night-800);
-  --accent-foreground: var(--color-paper);
-  --destructive: var(--color-coral);
-  --border: var(--color-night-700);
-  --input: var(--color-night-700);
-  --ring: var(--color-lamp);
-  --radius: 0.625rem;
+  --background: var(--color-navy);
+  --foreground: var(--color-ink);
+  --card: var(--color-station);
+  --card-foreground: var(--color-ink);
+  --popover: var(--color-station);
+  --popover-foreground: var(--color-ink);
+  --primary: var(--color-orange);
+  --primary-foreground: var(--color-navy);
+  --secondary: var(--color-station);
+  --secondary-foreground: var(--color-ink);
+  --muted: var(--color-station-raised);
+  --muted-foreground: var(--color-muted);
+  --accent: var(--color-station-raised);
+  --accent-foreground: var(--color-ink);
+  --destructive: var(--color-danger);
+  --border: var(--color-line);
+  --input: var(--color-line);
+  --ring: var(--color-orange);
+  --radius: 0.3125rem;
 }
 
-/* ---------- Shared surfaces ---------- */
+/* Building blocks live in the components layer, so Tailwind utilities on the same
+   element (md:hidden, p-0, px-3…) always win over them. */
+@layer components {
+/* ============================================================
+   Shared building blocks
+   ============================================================ */
 
-/* Page background: navy, warm lamp light top-left, dot texture fading down.
-   Used by the loader, the landing page and the game, so screens never flash. */
-.entry-bg {
-  isolation: isolate;
-  background:
-    radial-gradient(55rem 38rem at 12% -12%, rgb(246 160 77 / 0.17), transparent 60%),
-    radial-gradient(40rem 30rem at 105% 110%, rgb(95 163 138 / 0.12), transparent 60%),
-    var(--color-night-950);
-}
-.entry-bg::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background-image: radial-gradient(var(--color-dot) 1px, transparent 1px);
-  background-size: 22px 22px;
-  mask-image: linear-gradient(to bottom, black, transparent 85%);
+/* Station panel: header bar, side panels, modal bodies. */
+.panel {
+  border-radius: var(--radius-md);
+  background: var(--color-station);
+  box-shadow: inset 0 0 0 1px var(--color-line), var(--shadow-panel);
 }
 
-/* The same dot texture, for surfaces inside the page (the room's back wall). */
-.dot-texture {
-  background-image: radial-gradient(var(--color-dot) 1px, transparent 1px);
-  background-size: 18px 18px;
-}
-
-/* Card: the "How to escape" step card. */
-.surface-card {
-  border-radius: var(--radius-card);
-  background: rgb(26 34 55 / 0.8); /* night-900 / 80% */
-  box-shadow: inset 0 0 0 1px var(--color-night-700);
-}
-
-/* Small caps tag: "RESEARCH STATION 9 · EMERGENCY PROTOCOL". */
-.tag {
-  font-size: 0.6875rem;
-  font-weight: 600;
-  line-height: 1;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-}
-
-/* Outlined pill: the "15:00 countdown" chips, as buttons. */
-.chip {
+/* Angled orange tag: "STATION 9", "INVENTORY", modal titles. */
+.angled-tag {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  min-height: 2.5rem;
-  padding: 0 1rem;
-  border-radius: 9999px;
-  background: rgb(26 34 55 / 0.8);
-  box-shadow: inset 0 0 0 1px var(--color-night-700);
-  color: var(--color-night-300);
-  font-size: 0.875rem;
+  padding: 0.45rem 1.6rem 0.45rem 0.9rem;
+  background: var(--color-orange);
+  color: var(--color-navy);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 800;
+  font-size: 0.9375rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   white-space: nowrap;
-  cursor: pointer;
-  transition: color 150ms ease, box-shadow 150ms ease, transform 160ms var(--ease-snappy);
-}
-.chip svg { width: 1rem; height: 1rem; color: var(--color-lamp); flex-shrink: 0; }
-@media (hover: hover) and (pointer: fine) {
-  .chip:hover:not(:disabled) { color: var(--color-paper); box-shadow: inset 0 0 0 1px var(--color-night-300); }
-}
-.chip:active:not(:disabled) { transform: scale(0.97); }
-.chip:disabled { cursor: not-allowed; opacity: 0.5; }
-.chip:disabled svg { color: currentColor; }
-
-/* Visible focus ring in the accent colour, for everything on the game screen. */
-.focus-ring:focus-visible,
-.chip:focus-visible {
-  outline: 3px solid var(--color-lamp);
-  outline-offset: 3px;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 0.9rem) 100%, 0 100%);
 }
 
-/* START GAME: the main call to action (also "Play again"). */
-.start-button {
+/* Small caps label. */
+.label-caps {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+/* ---------- Buttons ---------- */
+.btn {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.75rem;
-  min-height: 4rem;
-  padding: 0 2.5rem;
-  border-radius: var(--radius-cta);
-  background: var(--color-lamp);
-  color: var(--color-night-950);
-  font-family: var(--font-display);
+  gap: 0.5rem;
+  min-height: 2.5rem;
+  padding: 0 1rem;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-sans);
   font-weight: 700;
-  font-size: 1.375rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 0.875rem;
   white-space: nowrap;
-  box-shadow: 0 6px 0 var(--color-lamp-edge), 0 18px 40px -12px rgb(246 160 77 / 0.6);
-  transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 160ms var(--ease-snappy),
+    background-color 150ms ease,
+    box-shadow 150ms ease,
+    color 150ms ease;
 }
-@media (hover: hover) {
-  .start-button:hover {
-    transform: translateY(-2px);
-    background: var(--color-lamp-hover);
-    box-shadow: 0 8px 0 var(--color-lamp-edge), 0 24px 50px -12px rgb(246 160 77 / 0.8);
-  }
-}
-.start-button:active {
-  transform: translateY(5px);
-  box-shadow: 0 1px 0 var(--color-lamp-edge), 0 8px 20px -10px rgb(246 160 77 / 0.6);
-}
-.start-button:focus-visible { outline: 3px solid var(--color-paper); outline-offset: 4px; }
+.btn svg { width: 1.05rem; height: 1.05rem; flex-shrink: 0; }
+.btn:active:not(:disabled) { transform: scale(0.97); }
+.btn:focus-visible { outline: 3px solid var(--color-orange); outline-offset: 3px; }
+.btn:disabled { cursor: not-allowed; background: var(--color-station); color: var(--color-muted); box-shadow: inset 0 0 0 1px var(--color-line); }
+.btn:disabled svg { color: currentColor; }
 
-/* Toasts: tokens instead of Sonner's rich colours. */
+/* Primary: solid orange (START GAME, PLAY AGAIN, Power on panel). */
+.btn-primary {
+  background: var(--color-orange);
+  color: var(--color-navy);
+  box-shadow: 0 3px 0 var(--color-orange-edge);
+}
+.btn-primary:active:not(:disabled) { box-shadow: 0 1px 0 var(--color-orange-edge); }
+
+/* Big call to action: START GAME, PLAY AGAIN. */
+.btn-xl {
+  min-height: 3.5rem;
+  padding: 0 2.25rem;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.125rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* Secondary: dark station button with an orange icon (Hint, Save, Load, Restart). */
+.btn-secondary {
+  background: var(--color-navy);
+  color: var(--color-ink);
+  box-shadow: inset 0 0 0 1px var(--color-line);
+}
+.btn-secondary svg { color: var(--color-orange); }
+
+/* Outlined danger: TRY AGAIN. */
+.btn-danger-outline {
+  background: color-mix(in srgb, var(--color-navy) 55%, transparent);
+  color: var(--color-danger);
+  box-shadow: inset 0 0 0 2px var(--color-danger);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-primary:hover:not(:disabled) { background: var(--color-orange-hover); }
+  .btn-secondary:hover:not(:disabled) { background: var(--color-station-raised); box-shadow: inset 0 0 0 1px var(--color-orange); }
+  .btn-danger-outline:hover:not(:disabled) { background: color-mix(in srgb, var(--color-danger) 14%, transparent); }
+}
+
+/* Visible focus ring in the accent colour, for anything that isn't a .btn. */
+.focus-ring:focus-visible {
+  outline: 3px solid var(--color-orange);
+  outline-offset: 3px;
+}
+
+/* ---------- Chamfered sci-fi frame (feedback banners, modal) ----------
+   --cut sets the corner size. Wrap in an element with a drop-shadow filter for glow. */
+.chamfer {
+  --cut: 14px;
+  clip-path: polygon(
+    var(--cut) 0, calc(100% - var(--cut)) 0, 100% var(--cut),
+    100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%,
+    var(--cut) 100%, 0 calc(100% - var(--cut)), 0 var(--cut)
+  );
+}
+
+/* Dark gradient behind text on artwork. */
+.scrim-left { background: linear-gradient(90deg, color-mix(in srgb, var(--color-navy) 95%, transparent) 0%, color-mix(in srgb, var(--color-navy) 80%, transparent) 38%, color-mix(in srgb, var(--color-navy) 0%, transparent) 72%); }
+.scrim-right { background: linear-gradient(270deg, color-mix(in srgb, var(--color-navy) 92%, transparent) 0%, color-mix(in srgb, var(--color-navy) 70%, transparent) 40%, color-mix(in srgb, var(--color-navy) 0%, transparent) 75%); }
+.scrim-bottom { background: linear-gradient(0deg, color-mix(in srgb, var(--color-navy) 98%, transparent) 0%, color-mix(in srgb, var(--color-navy) 75%, transparent) 45%, color-mix(in srgb, var(--color-navy) 15%, transparent) 100%); }
+}
+
+/* ---------- <sakuga-progress> (public/sakuga/progress.js): theme through its --sk-* variables ----------
+   On the dark loader the bar is navy with a cream outline and an orange fill; red is the accent.
+   Not reachable by variables (drawn on the effects canvas with the script's own palette):
+   the cloud, wisps, pebbles, ground line, the ドン/ゴゴゴゴ lettering and the check. */
+sakuga-progress {
+  --sk-card: var(--color-navy); /* bar background, % tag background */
+  --sk-ink: var(--color-cream); /* bar outline, % tag outline and text */
+  --sk-fill: var(--color-orange); /* the fill, the % tag's offset shadow */
+  --sk-acc: var(--color-danger); /* accent (focus ring) */
+  --sk-soft: color-mix(in srgb, var(--color-cream) 35%, transparent);
+  --sk-dim: var(--color-muted);
+  --sk-pri: var(--color-orange);
+  --sk-pri-ink: var(--color-navy);
+  --sk-on-pri: var(--color-navy);
+  --sk-track: var(--color-station);
+  --sk-progress-width: 100%;
+}
+/* Font only, through the element's exposed part (no effect code touched). */
+sakuga-progress::part(label) { font-family: var(--font-display); font-style: normal; }
+
+/* Before progress.js defines it, reserve its full height (cloud + bar + ground + %) so nothing jumps. */
+sakuga-progress:not(:defined) { display: block; height: 204px; }
+
+/* <sakuga-button> (this game's own element, components/sakuga/elements.ts). */
+sakuga-button {
+  --sk-done-bg: var(--color-success);
+  --sk-done-fg: var(--color-navy);
+  --sk-busy-fill: var(--color-orange);
+}
+
+/* Toasts: tokens + fonts. */
 .cn-toast { font-family: var(--font-sans); }
-[data-sonner-toast][data-type="success"] [data-icon] { color: var(--color-leaf); }
-[data-sonner-toast][data-type="error"] [data-icon] { color: var(--color-coral); }
-[data-sonner-toast][data-type="info"] [data-icon] { color: var(--color-lamp); }

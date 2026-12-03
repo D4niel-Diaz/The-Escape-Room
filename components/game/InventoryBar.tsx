@@ -1,94 +1,102 @@
 // components/game/InventoryBar.tsx
 "use client";
 import { useState } from "react";
-import { Info } from "lucide-react";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Hand, Search } from "lucide-react";
+import { ArtImage } from "@/components/ArtImage";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { itemArt } from "@/game/art";
 import { ITEMS } from "@/game/data";
 import { useGame } from "@/game/GameContext";
 import type { ItemId } from "@/game/type";
 import { cn } from "@/lib/utils";
-import { ItemArt } from "./illustrations";
+import { Collapsible } from "./Collapsible";
 
-const POCKETS = Object.keys(ITEMS).length;
+/** Slots shown in the bar (filled + empty), like the board. */
+const SLOTS = 6;
 
-/** Collected items. Click a tile to select it (then click an object), (i) to inspect. */
+/** Collected items. Click a slot to take the item in hand, then click an object in the room. */
 export function InventoryBar() {
   const { state, dispatch } = useGame();
   const [inspecting, setInspecting] = useState<ItemId | null>(null);
   const item = inspecting ? ITEMS[inspecting] : null;
+  const selected = state.selectedItem;
+  const empty = Math.max(0, SLOTS - state.inventory.length);
 
   return (
-    <section aria-labelledby="inventory-title" className="surface-card p-5">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="inventory-title" className="font-display text-lg font-semibold">
-          Inventory
-        </h2>
-        <p aria-live="polite" className={cn("tag", state.selectedItem ? "text-lamp" : "text-night-300")}>
-          {state.selectedItem
-            ? `In hand: ${ITEMS[state.selectedItem].name} · pick an object`
-            : state.inventory.length > 0 && "Select an item, then an object"}
-        </p>
-      </div>
-
-      {state.inventory.length === 0 ? (
-        <div className="mt-4 flex items-center gap-4">
-          <div aria-hidden className="flex gap-2">
-            {Array.from({ length: POCKETS }, (_, i) => (
-              <span key={i} className="size-14 rounded-tile border-2 border-dashed border-night-700" />
-            ))}
-          </div>
-          <p className="text-sm leading-relaxed text-night-300">Your pockets are empty.</p>
-        </div>
-      ) : (
-        <ul className="mt-4 flex flex-wrap gap-3">
-          {state.inventory.map((id) => {
-            const selected = state.selectedItem === id;
-            return (
-              <li key={id} className="flex">
-                <button
-                  type="button"
-                  onClick={() => dispatch({ type: "SELECT_ITEM", itemId: id })}
-                  aria-pressed={selected}
-                  className={cn(
-                    "focus-ring relative z-0 flex items-center gap-3 rounded-l-tile bg-night-800 py-2 pr-4 pl-2 text-left ring-1 ring-night-700 transition-[box-shadow,background-color,transform] duration-150 active:scale-[0.97]",
-                    selected ? "z-10 bg-lamp/15 ring-2 ring-lamp" : "hover:ring-night-300",
-                  )}
-                >
-                  <span className="flex size-12 items-center justify-center rounded-[0.625rem] bg-night-950/60 p-1.5">
-                    <ItemArt id={id} />
-                  </span>
-                  <span>
-                    <span className="block font-display text-base font-semibold leading-tight">{ITEMS[id].name}</span>
-                    <span className={cn("tag mt-1 block", selected ? "text-lamp" : "text-night-300")}>
-                      {selected ? "In hand" : "Use"}
+    <section aria-labelledby="inventory-title" className="panel p-1.5 pr-3">
+      <Collapsible
+        label="inventory"
+        toggleClassName="mt-0.5"
+        header={
+          <h2 id="inventory-title" className="angled-tag rounded-l-xs">
+            Inventory
+          </h2>
+        }
+        className="md:flex md:items-center md:gap-4 md:[&>div:first-child]:flex-none"
+      >
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-3 px-1.5 pt-3 pb-1.5 md:p-0">
+          <ul className="flex flex-wrap gap-2" aria-label="Items">
+            {state.inventory.map((id) => {
+              const isSelected = selected === id;
+              return (
+                <li key={id}>
+                  <button
+                    type="button"
+                    onClick={() => dispatch({ type: "SELECT_ITEM", itemId: id })}
+                    aria-pressed={isSelected}
+                    aria-label={`${ITEMS[id].name}${isSelected ? ", in hand" : ""}`}
+                    title={ITEMS[id].name}
+                    className={cn(
+                      "focus-ring relative block size-14 overflow-hidden rounded-xs bg-navy p-1 transition-[box-shadow,transform] duration-150 active:scale-[0.96]",
+                      isSelected ? "shadow-glow" : "ring-1 ring-line hover:ring-orange",
+                    )}
+                  >
+                    <span className="relative block size-full">
+                      <ArtImage art={itemArt(ITEMS[id])} alt={ITEMS[id].name} sizes="56px" className="object-contain" />
                     </span>
-                  </span>
+                  </button>
+                </li>
+              );
+            })}
+            {Array.from({ length: empty }, (_, i) => (
+              <li key={`empty-${i}`} aria-hidden className="size-14 rounded-xs bg-navy/70 ring-1 ring-line" />
+            ))}
+          </ul>
+
+          {/* What the player is holding, and how to use it */}
+          <div aria-live="polite" className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-2 text-sm">
+            {selected ? (
+              <>
+                <p className="flex items-center gap-2 font-semibold">
+                  <Hand aria-hidden className="size-4 text-orange" />
+                  {ITEMS[selected].name} in hand · click an object
+                </p>
+                <button type="button" className="btn btn-secondary min-h-9 px-3" onClick={() => setInspecting(selected)}>
+                  <Search aria-hidden /> Inspect
                 </button>
-                <button
-                  type="button"
-                  aria-label={`Inspect ${ITEMS[id].name}`}
-                  onClick={() => setInspecting(id)}
-                  className="focus-ring -ml-px flex w-11 items-center justify-center rounded-r-tile bg-night-800 text-night-300 ring-1 ring-night-700 transition-colors hover:text-paper"
-                >
-                  <Info aria-hidden className="size-4 text-lamp" />
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      )}
+              </>
+            ) : (
+              <p className="text-muted">
+                {state.inventory.length === 0 ? "Your pockets are empty." : "Select an item, then click an object."}
+              </p>
+            )}
+          </div>
+        </div>
+      </Collapsible>
 
       {/* Inspect dialog */}
       <Dialog open={item !== null} onOpenChange={(open) => !open && setInspecting(null)}>
-        <DialogContent className="rounded-card ring-night-700">
+        <DialogContent className="gap-0 overflow-hidden rounded-lg bg-navy p-0 ring-line sm:max-w-sm">
           {item && (
-            <DialogHeader className="items-center text-center">
-              <span className="mb-2 flex size-24 items-center justify-center rounded-card bg-night-800 p-4 ring-1 ring-night-700">
-                <ItemArt id={item.id} />
-              </span>
-              <DialogTitle className="font-display text-xl font-semibold">{item.name}</DialogTitle>
-              <DialogDescription className="leading-relaxed text-night-300">{item.description}</DialogDescription>
-            </DialogHeader>
+            <>
+              <DialogTitle className="angled-tag justify-self-start text-base">{item.name}</DialogTitle>
+              <div className="flex flex-col items-center gap-4 p-6 text-center">
+                <span className="relative block size-36 rounded-md bg-station ring-1 ring-line">
+                  <ArtImage art={itemArt(item)} alt={item.name} sizes="144px" className="object-contain p-3" />
+                </span>
+                <DialogDescription className="leading-relaxed text-ink/85">{item.description}</DialogDescription>
+              </div>
+            </>
           )}
         </DialogContent>
       </Dialog>

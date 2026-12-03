@@ -2,118 +2,126 @@
 // ============================================================
 // The landing page, shown after the loading screen.
 // START GAME dispatches START, which switches Game.tsx to the room.
-// Elements slide in one after another (see .rise in globals.css).
+// Full-bleed hero art with all text as HTML on navy gradients:
+//   phone  : centred, short story, full-width button, plain info list
+//   tablet : left column, stronger gradient (text never on the face)
+//   desktop: left column; the art starts 25% in so the face sits ~60% across
 // ============================================================
 "use client";
-import { Clock, DoorOpen, KeyRound, Lightbulb, Play, Puzzle, Search } from "lucide-react";
-import { ClueBoard } from "@/components/entry/ClueBoard";
-import { GAME_DURATION, MAX_HINTS } from "@/game/data";
+import { Clock, Lightbulb, Puzzle } from "lucide-react";
+import { ArtImage } from "@/components/ArtImage";
+import { ART } from "@/game/art";
+import { LANDING_IMAGE_SIZES } from "@/game/assets";
+import { GAME_DURATION, MAX_HINTS, PUZZLES } from "@/game/data";
 import { useGame } from "@/game/GameContext";
+import { formatTime } from "@/game/rules";
+import { cn } from "@/lib/utils";
 
 /** Entrance delay for the staggered animation. */
 function rise(delayMs: number): React.CSSProperties {
   return { "--rise-delay": `${delayMs}ms` } as React.CSSProperties;
 }
 
-const STEPS = [
-  { icon: Search, title: "Explore", text: "Click around the lab. Posters, plaques and walls hide clues." },
-  { icon: KeyRound, title: "Solve", text: "Use what you find to crack a keypad, a wiring panel and a dial." },
-  { icon: DoorOpen, title: "Escape", text: "Restore the power and open the blast door before the oxygen runs out." },
-];
+const PUZZLE_COUNT = Object.keys(PUZZLES).length;
 
 export function StartScreen() {
   const { dispatch, hasAutosave, continueGame } = useGame();
   const minutes = GAME_DURATION / 60;
 
-  return (
-    <main className="entry-bg relative min-h-dvh overflow-hidden text-paper">
-      <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 pb-14 pt-12 sm:px-6 lg:min-h-[85dvh] lg:grid-cols-[1.05fr_1fr] lg:gap-16">
-        {/* ---------- Hero text ---------- */}
-        <section aria-labelledby="game-title">
-          <p className="rise text-xs font-semibold uppercase tracking-[0.3em] text-lamp" style={rise(0)}>
-            Research Station 9 · Emergency protocol
-          </p>
+  // Read from the game constants, so they stay right if the game changes.
+  const facts = [
+    { icon: Clock, value: formatTime(GAME_DURATION), label: "countdown" },
+    { icon: Puzzle, value: `${PUZZLE_COUNT} linked`, label: "puzzles" },
+    { icon: Lightbulb, value: `${MAX_HINTS} hints`, label: null },
+  ];
 
-          <h1 id="game-title" className="rise mt-4 font-display font-bold" style={rise(100)}>
-            <span className="block text-[clamp(3.5rem,13vw,7rem)] leading-[0.88] text-lamp drop-shadow-[0_0_28px_rgb(246_160_77/0.35)]">
-              Blackout
-            </span>
-            <span className="mt-2 block text-[clamp(1.6rem,5vw,2.6rem)] font-semibold leading-tight">
-              at Station&nbsp;9
+  return (
+    <main className="relative isolate min-h-dvh overflow-hidden bg-navy text-ink">
+      {/* ---------- Hero art (decorative: everything it says is in the text) ---------- */}
+      <div
+        aria-hidden
+        className="absolute inset-0 -z-10 lg:left-[25%] lg:[mask-image:linear-gradient(90deg,transparent,black_30%)]"
+      >
+        <ArtImage
+          art={ART.landing}
+          sizes={LANDING_IMAGE_SIZES}
+          priority
+          imgClassName="object-[53%_18%] md:object-[25%_center] lg:object-[35%_center]"
+        />
+      </div>
+
+      {/* Readability: phone = overall dim + strong bottom fade; tablet/desktop = fade from the left */}
+      <div aria-hidden className="absolute inset-0 -z-10 bg-navy/45 md:hidden" />
+      <div
+        aria-hidden
+        className={cn(
+          "absolute inset-0 -z-10 bg-gradient-to-t from-navy from-30% via-navy/85 via-55% to-transparent to-85%",
+          "md:bg-gradient-to-r md:from-navy/95 md:from-0% md:via-navy/85 md:via-45% md:to-transparent md:to-75%",
+          "lg:from-navy/90 lg:via-navy/75 lg:via-30% lg:to-55%",
+        )}
+      />
+      {/* Soft fade at the bottom so the hero blends into the page */}
+      <div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-40 bg-gradient-to-t from-navy to-transparent" />
+
+      {/* ---------- Content ---------- */}
+      <div className="mx-auto flex min-h-dvh max-w-7xl flex-col justify-end px-5 pt-24 pb-10 sm:px-6 md:justify-center md:py-16 lg:px-8">
+        <section aria-labelledby="game-title" className="mx-auto w-full max-w-md text-center md:mx-0 md:max-w-[30rem] md:text-left lg:max-w-[35rem]">
+          <h1
+            id="game-title"
+            className="rise font-display text-[40px] font-black uppercase italic leading-[0.95] tracking-[-0.02em] [text-shadow:0_3px_14px_color-mix(in_srgb,var(--color-navy)_85%,transparent)] md:text-[clamp(48px,6vw,96px)]"
+            style={rise(0)}
+          >
+            <span className="block">Blackout</span>
+            <span className="block whitespace-nowrap">
+              <span className="text-orange">At</span> Station 9
             </span>
           </h1>
 
-          <p className="rise mt-6 max-w-md text-base leading-relaxed text-night-300 sm:text-lg" style={rise(200)}>
-            The power is dead, the exit is sealed and the backup oxygen is running out. Follow the clues,
-            crack three linked locks and get out in {minutes} minutes.
+          {/* Shortened on phones, as in the mockup (the hidden one is display:none, so it isn't read twice) */}
+          <p className="rise mt-5 text-base leading-relaxed text-cream md:hidden" style={rise(80)}>
+            You wake up inside Research Station 9 during a blackout. Escape in {minutes} minutes.
+          </p>
+          <p className="rise mt-6 hidden max-w-[32rem] text-lg leading-[1.6] text-cream md:block" style={rise(80)}>
+            You wake up inside Research Station 9 during a blackout. The power is dead, the exit is sealed, and your
+            oxygen is running out. Escape in {minutes} minutes.
           </p>
 
-          <div className="rise mt-9 flex flex-col items-stretch gap-4 sm:flex-row sm:items-center" style={rise(320)}>
-            <button type="button" className="start-button" onClick={() => dispatch({ type: "START" })}>
-              <Play aria-hidden className="size-6 fill-current" />
+          <div className="rise mt-8 flex flex-col gap-3 md:flex-row md:items-center" style={rise(160)}>
+            <button
+              type="button"
+              className="btn btn-primary btn-xl w-full rounded-[10px] px-12 md:w-auto"
+              onClick={() => dispatch({ type: "START" })}
+            >
               Start game
             </button>
             {hasAutosave && (
-              <button
-                type="button"
-                onClick={continueGame}
-                className="inline-flex h-14 items-center justify-center whitespace-nowrap rounded-2xl px-6 font-display text-lg font-semibold text-paper ring-2 ring-night-700 transition hover:bg-night-800 hover:ring-night-300 focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-paper"
-              >
+              <button type="button" className="btn btn-secondary min-h-14 rounded-[10px] px-6 text-base" onClick={continueGame}>
                 Continue saved game
               </button>
             )}
           </div>
 
-          <ul aria-label="Game details" className="rise mt-8 flex flex-wrap gap-2" style={rise(440)}>
-            {[
-              { icon: Clock, label: `${minutes}:00 countdown` },
-              { icon: Puzzle, label: "3 linked puzzles" },
-              { icon: Lightbulb, label: `${MAX_HINTS} hints` },
-            ].map(({ icon: Icon, label }) => (
+          {/* Phone: a plain centred list. Tablet/desktop: three boxes in a row. */}
+          <ul
+            aria-label="Game details"
+            className="rise mx-auto mt-8 flex w-fit flex-col gap-3 md:mx-0 md:w-auto md:flex-row md:flex-wrap md:gap-3"
+            style={rise(240)}
+          >
+            {facts.map(({ icon: Icon, value, label }) => (
               <li
-                key={label}
-                className="flex items-center gap-2 rounded-full bg-night-900/80 px-3.5 py-1.5 text-sm text-night-300 ring-1 ring-night-700"
+                key={value}
+                className="flex items-center gap-3 text-left md:min-h-16 md:rounded-[10px] md:bg-navy/80 md:px-4 md:py-3 md:ring-1 md:ring-line"
               >
-                <Icon aria-hidden className="size-4 text-lamp" />
-                {label}
+                <Icon aria-hidden className="size-6 shrink-0 text-orange md:size-7" strokeWidth={2} />
+                <span className="leading-tight">
+                  <span className="block font-bold">{value}</span>
+                  {label && <span className="block text-sm text-cream/85">{label}</span>}
+                </span>
               </li>
             ))}
           </ul>
         </section>
-
-        {/* ---------- Artwork ---------- */}
-        <div className="rise" style={rise(180)}>
-          <ClueBoard />
-        </div>
       </div>
-
-      {/* ---------- How it works ---------- */}
-      <section aria-labelledby="how-title" className="mx-auto max-w-6xl px-4 pb-16 sm:px-6">
-        <h2 id="how-title" className="rise font-display text-2xl font-semibold" style={rise(560)}>
-          How to escape
-        </h2>
-        <ol className="mt-5 grid gap-4 sm:grid-cols-3">
-          {STEPS.map(({ icon: Icon, title, text }, i) => (
-            <li
-              key={title}
-              className="rise rounded-2xl bg-night-900/80 p-5 ring-1 ring-night-700"
-              style={rise(640 + i * 90)}
-            >
-              <div className="flex items-center gap-3">
-                <span className="flex size-10 items-center justify-center rounded-xl bg-lamp/15 text-lamp">
-                  <Icon aria-hidden className="size-5" />
-                </span>
-                <span className="font-display text-lg font-semibold">
-                  <span className="mr-1.5 text-night-300">{i + 1}.</span>
-                  {title}
-                </span>
-              </div>
-              <p className="mt-3 text-sm leading-relaxed text-night-300">{text}</p>
-            </li>
-          ))}
-        </ol>
-        <p className="mt-6 text-sm text-night-300">Your progress saves automatically, so you can pick up where you left off.</p>
-      </section>
     </main>
   );
 }

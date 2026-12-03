@@ -1,57 +1,70 @@
 // components/game/EndScreen.tsx
 "use client";
-import { GAME_DURATION } from "@/game/data";
+import { RotateCcw } from "lucide-react";
+import { ArtImage } from "@/components/ArtImage";
+import { ART } from "@/game/art";
 import { useGame } from "@/game/GameContext";
 import { formatTime } from "@/game/rules";
 import { cn } from "@/lib/utils";
-import { DoorArt, OxygenTankArt } from "./illustrations";
 
-/** Overlay shown when the game is won or lost. */
+/** Full-screen success / failure screen over the game. */
 export function EndScreen() {
   const { state, dispatch } = useGame();
   const won = state.status === "won";
-
-  const stats = [
-    { label: "Time used", value: formatTime(GAME_DURATION - state.timeLeft) },
-    { label: "Hints", value: state.hintsUsed },
-    { label: "Mistakes", value: state.wrongAttempts },
-  ];
+  const again = () => dispatch({ type: "RESTART" });
 
   return (
     <div
       role="dialog"
       aria-modal="true"
       aria-labelledby="end-title"
-      className="fixed inset-0 z-50 flex animate-in items-center justify-center bg-night-950/85 p-4 duration-300 fade-in"
+      aria-describedby="end-text"
+      className="screen-enter fixed inset-0 z-50 overflow-hidden bg-navy text-ink"
     >
-      <div className="w-full max-w-md animate-in rounded-card bg-night-900 p-6 text-center shadow-board ring-1 ring-night-700 duration-300 fade-in zoom-in-95 sm:p-8">
-        <div className="mx-auto h-36 w-28">
-          {won ? <DoorArt on open /> : <OxygenTankArt level={0} className="mx-auto" />}
+      <ArtImage art={won ? ART.success : ART.failure} priority imgClassName={won ? "object-[30%_center]" : undefined} />
+      {/* Text sits on a dark gradient: right side on success (character on the left), centre on failure */}
+      <div aria-hidden className={cn("absolute inset-0", won ? "scrim-right max-md:scrim-bottom" : "bg-navy/55")} />
+
+      <div
+        className={cn(
+          "relative mx-auto flex h-full max-w-6xl flex-col justify-end px-6 pb-12 sm:justify-center sm:pb-0",
+          won ? "items-center text-center md:items-end md:text-right" : "items-center text-center",
+        )}
+      >
+        <div className="max-w-md">
+          {won ? (
+            <>
+              <h2 id="end-title" className="font-display text-[clamp(2.25rem,6vw,3.75rem)] font-black uppercase italic leading-none drop-shadow-[0_3px_0_var(--color-navy)]">
+                Escape success!
+              </h2>
+              <dl id="end-text" className="mt-6 space-y-1 text-xl font-semibold sm:text-2xl">
+                <div>
+                  <dt className="inline">Time remaining: </dt>
+                  <dd className="inline font-display tabular-nums text-orange">{formatTime(state.timeLeft)}</dd>
+                </div>
+                <div>
+                  <dt className="inline">Hints used: </dt>
+                  <dd className="inline font-display tabular-nums text-orange">{state.hintsUsed}</dd>
+                </div>
+              </dl>
+              <button type="button" autoFocus onClick={again} className="btn btn-primary btn-xl mt-8 w-full sm:w-auto sm:min-w-64">
+                Play again
+              </button>
+            </>
+          ) : (
+            <>
+              <h2 id="end-title" className="font-display text-[clamp(2.25rem,6.5vw,4rem)] font-black uppercase italic leading-none text-danger drop-shadow-[0_3px_0_var(--color-navy)]">
+                Mission failed
+              </h2>
+              <p id="end-text" className="mt-5 text-xl font-semibold sm:text-2xl">
+                Oxygen has run out…
+              </p>
+              <button type="button" autoFocus onClick={again} className="btn btn-danger-outline btn-xl mt-8 w-full sm:w-auto sm:min-w-64">
+                <RotateCcw aria-hidden /> Try again
+              </button>
+            </>
+          )}
         </div>
-        <p className={cn("mt-5 text-xs font-semibold uppercase tracking-[0.3em]", won ? "text-lamp" : "text-coral")}>
-          {won ? "Mission complete" : "Mission failed"}
-        </p>
-        <h2 id="end-title" className="mt-2 font-display text-4xl font-bold">
-          {won ? "You escaped!" : "Oxygen depleted"}
-        </h2>
-        <p className="mt-3 leading-relaxed text-night-300">
-          {won
-            ? "The blast door opens and fresh air rushes in."
-            : "The lights fade as the last of the oxygen runs out."}
-        </p>
-
-        <dl className="mt-6 grid grid-cols-3 gap-2">
-          {stats.map(({ label, value }) => (
-            <div key={label} className="rounded-tile bg-night-800 px-2 py-3 ring-1 ring-night-700">
-              <dt className="tag text-night-300">{label}</dt>
-              <dd className="mt-2 font-display text-2xl font-semibold tabular-nums">{value}</dd>
-            </div>
-          ))}
-        </dl>
-
-        <button type="button" className="start-button mt-8 w-full" autoFocus onClick={() => dispatch({ type: "RESTART" })}>
-          Play again
-        </button>
       </div>
     </div>
   );

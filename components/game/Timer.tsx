@@ -1,48 +1,53 @@
 // components/game/Timer.tsx
 "use client";
-import { GAME_DURATION, LOW_TIME_WARNING } from "@/game/data";
+import { Timer as TimerIcon } from "lucide-react";
 import { useGame } from "@/game/GameContext";
 import { formatTime } from "@/game/rules";
 import { cn } from "@/lib/utils";
+import { isLowOxygen, oxygenLeft } from "./oxygen";
 
 /** Only DISPLAYS the time. The ticking happens in GameProvider. */
 export function Timer() {
   const { state } = useGame();
-  const low = state.timeLeft <= LOW_TIME_WARNING;
-  const left = state.timeLeft / GAME_DURATION;
-  // Lamp orange when full, shifting to coral red as the oxygen drains.
-  const barColor = `color-mix(in oklab, var(--color-coral) ${Math.round((1 - left) * 100)}%, var(--color-lamp))`;
+  const low = isLowOxygen(state.timeLeft);
+  const left = oxygenLeft(state.timeLeft);
 
   return (
-    <div className="w-full sm:max-w-sm lg:w-80">
-      <div className="flex items-end justify-between gap-4">
-        <span className="flex items-center gap-2 pb-1 text-xs font-semibold uppercase tracking-[0.25em] text-night-300">
-          <span aria-hidden className={cn("size-2 rounded-full", low ? "blink bg-coral" : "bg-lamp")} />
-          Oxygen
-        </span>
+    <div className="flex min-w-0 flex-1 items-center gap-3 sm:gap-4">
+      <div className="flex items-center gap-2">
+        <TimerIcon aria-hidden className="size-5 text-danger sm:size-6" strokeWidth={2.25} />
         <span
           role="timer"
           aria-label={`${formatTime(state.timeLeft)} of oxygen remaining`}
-          className={cn(
-            "font-display text-5xl font-semibold leading-none tabular-nums transition-colors duration-500",
-            low ? "text-coral" : "text-paper",
-          )}
+          className={cn("font-display text-2xl font-bold leading-none text-danger tabular-nums sm:text-3xl", low && "timer-pulse")}
         >
           {formatTime(state.timeLeft)}
         </span>
       </div>
-      <div
-        role="progressbar"
-        aria-label="Oxygen remaining"
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={Math.round(left * 100)}
-        className="mt-3 h-3 overflow-hidden rounded-full bg-night-800 ring-1 ring-night-700"
-      >
+
+      <span aria-hidden className="h-8 w-px shrink-0 bg-line" />
+
+      <div className="min-w-16 flex-1 sm:max-w-56">
+        <p className={cn("label-caps mb-1.5 normal-case tracking-normal", low ? "text-danger" : "text-ink")}>
+          Oxygen{low && " low"}
+        </p>
         <div
-          className="h-full rounded-full transition-[width] duration-1000 ease-linear"
-          style={{ width: `${left * 100}%`, backgroundColor: barColor }}
-        />
+          role="progressbar"
+          aria-label="Oxygen remaining"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={Math.round(left * 100)}
+          className="h-2.5 overflow-hidden rounded-full bg-navy ring-1 ring-line"
+        >
+          {/* clip-path animates on the GPU; linear because it drains at a constant rate */}
+          <div
+            className={cn(
+              "h-full rounded-full transition-[clip-path,background-color] duration-1000 ease-linear",
+              low ? "bg-danger" : "bg-orange",
+            )}
+            style={{ clipPath: `inset(0 ${100 - left * 100}% 0 0 round 999px)` }}
+          />
+        </div>
       </div>
     </div>
   );

@@ -17,31 +17,28 @@ export function Game() {
   // Loading screen, then the landing page with START GAME.
   if (state.status === "idle") return <EntryFlow />;
 
-  // Same background, width and side margins as the landing page; the content fades in.
   return (
-    <main className="entry-bg relative min-h-dvh overflow-hidden text-paper">
+    <main className="min-h-dvh bg-navy text-ink">
       <FeedbackToaster />
-      <div className="screen-enter mx-auto flex max-w-6xl flex-col gap-6 px-4 pt-8 pb-14 sm:px-6">
-        <header className="grid items-end gap-x-8 gap-y-5 lg:grid-cols-[1fr_auto_1fr]">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.3em] text-lamp">Emergency protocol · Lab B</p>
-            <h1 className="mt-2 font-display text-4xl font-bold leading-none sm:text-5xl">
-              Station <span className="text-lamp">9</span>
-            </h1>
-          </div>
+      <div className="screen-enter mx-auto flex max-w-7xl flex-col gap-4 px-3 py-3 sm:px-6 sm:py-5">
+        <header className="panel flex flex-wrap items-center gap-x-4 gap-y-2 overflow-hidden p-1.5 pr-2 md:flex-nowrap md:gap-x-5 lg:gap-x-6">
+          <h1 className="angled-tag self-stretch rounded-l-xs">Station 9</h1>
           <Timer />
-          <div className="lg:justify-self-end">
-            <GameMenu />
-          </div>
+          <GameMenu />
         </header>
 
-        {/* Clue board stays on the right from tablet width up; it only stacks below on phones. */}
-        <div className="grid gap-6 md:grid-cols-[1fr_280px] lg:grid-cols-[1fr_320px]">
-          <div className="flex flex-col gap-6">
+        {/* Desktop: room + clues side by side, inventory under the room.
+            Tablet and phone: everything stacks (room, clues, inventory), which is also the DOM/tab order. */}
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
+          <div className="min-w-0 lg:col-start-1 lg:row-start-1">
             <Room />
+          </div>
+          <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
+            <Journal />
+          </div>
+          <div className="min-w-0 lg:col-start-1 lg:row-start-2">
             <InventoryBar />
           </div>
-          <Journal />
         </div>
       </div>
 

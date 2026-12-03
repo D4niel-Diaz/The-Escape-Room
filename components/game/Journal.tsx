@@ -1,67 +1,73 @@
 // components/game/Journal.tsx
 "use client";
-import { Lightbulb } from "lucide-react";
 import { CLUES } from "@/game/data";
 import { useGame } from "@/game/GameContext";
-import { MemoCard } from "./MemoCard";
+import { Collapsible } from "./Collapsible";
 
 const TOTAL_CLUES = Object.keys(CLUES).length;
 
-/** Lists every clue and hint the player has found. */
+/** The clues panel: a cream sheet of paper pinned next to the room, with a numbered list. */
 export function Journal() {
   const { state } = useGame();
 
   return (
-    // md:h-0 + md:min-h-full: the board is exactly as tall as the room + inventory column,
-    // so it never grows past them. Anything that doesn't fit scrolls inside the board.
-    <aside aria-labelledby="journal-title" className="surface-card flex flex-col overflow-hidden md:h-0 md:min-h-full">
-      {/* Header stays visible while the clues scroll */}
-      <div className="flex items-center justify-between gap-3 p-5 pb-3">
-        <h2 id="journal-title" className="font-display text-lg font-semibold">
-          Clue board
-        </h2>
-        <span className="tag rounded-full bg-night-950/60 px-2.5 py-1.5 text-lamp ring-1 ring-night-700">
-          {state.clues.length} / {TOTAL_CLUES} pinned
-        </span>
-      </div>
+    // lg:h-0 + lg:min-h-full: as tall as the room + inventory column, never taller.
+    // Anything that doesn't fit scrolls inside the paper.
+    <aside aria-labelledby="clues-title" className="relative flex flex-col lg:h-0 lg:min-h-full">
+      {/* Clip holding the paper */}
+      <span
+        aria-hidden
+        className="absolute -top-1.5 left-1/2 z-10 h-4 w-12 -translate-x-1/2 rounded-xs bg-muted shadow-panel ring-1 ring-navy/40"
+      />
+      <div className="flex min-h-0 flex-1 flex-col rounded-sm bg-cream text-navy shadow-panel ring-1 ring-orange-edge/40">
+        <Collapsible
+          label="clues"
+          toggleClassName="mt-4 mr-4"
+          className="flex min-h-0 flex-1 flex-col"
+          header={
+            <div className="flex items-baseline justify-between gap-3 px-5 pt-5 pb-2">
+              <h2 id="clues-title" className="font-display text-xl font-bold">
+                Clues
+              </h2>
+              <span className="text-xs font-semibold text-navy/70">
+                {state.clues.length} / {TOTAL_CLUES} found
+              </span>
+            </div>
+          }
+        >
+          {/* tabIndex: keyboard users can focus the list and scroll it with the arrow keys */}
+          <div
+            tabIndex={0}
+            aria-label="Clues and hints"
+            className="min-h-0 flex-1 overflow-y-auto px-5 pb-5 focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-orange"
+          >
+            <div aria-hidden className="mb-3 h-px bg-navy/20" />
+            {state.clues.length === 0 ? (
+              <p className="text-sm leading-relaxed text-navy/75">No clues yet. Search the station.</p>
+            ) : (
+              <ol className="flex list-decimal flex-col gap-3 pl-5 text-sm leading-snug marker:font-bold">
+                {state.clues.map((id) => (
+                  <li key={id} className="animate-in fade-in slide-in-from-right-1 duration-300">
+                    <span className="block text-xs font-bold uppercase tracking-wide text-navy/70">{CLUES[id].title}</span>
+                    <span className="font-semibold">{CLUES[id].text}</span>
+                  </li>
+                ))}
+              </ol>
+            )}
 
-      {/* tabIndex: keyboard users can focus the list and scroll it with the arrow keys */}
-      <div
-        tabIndex={0}
-        aria-label="Pinned clues and hints"
-        className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-5 pt-3 pb-5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-lamp"
-      >
-        <div>
-          {state.clues.length === 0 ? (
-            <p className="mt-4 rounded-tile border-2 border-dashed border-night-700 px-4 py-6 text-center text-sm leading-relaxed text-night-300">
-              No clues pinned yet. Search the station.
-            </p>
-          ) : (
-            <ul className="mt-2 flex flex-col gap-5">
-              {state.clues.map((id, i) => (
-                <li key={id} className="animate-in fade-in slide-in-from-right-2 duration-300">
-                  <MemoCard clue={CLUES[id]} tilt={i % 2 === 0 ? -1 : 1} />
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-
-        {state.revealedHints.length > 0 && (
-          <div>
-            <h3 className="tag flex items-center gap-2 text-night-300">
-              <Lightbulb aria-hidden className="size-4 text-lamp" />
-              Radio hints
-            </h3>
-            <ul className="mt-3 flex flex-col gap-2">
-              {state.revealedHints.map((h) => (
-                <li key={h} className="rounded-tile bg-night-800 p-3 text-sm leading-relaxed ring-1 ring-night-700">
-                  {h}
-                </li>
-              ))}
-            </ul>
+            {state.revealedHints.length > 0 && (
+              <div className="mt-5">
+                <h3 className="font-display text-sm font-bold">Hints</h3>
+                <div aria-hidden className="my-2 h-px bg-navy/20" />
+                <ul className="flex list-disc flex-col gap-2 pl-5 text-sm leading-snug">
+                  {state.revealedHints.map((h) => (
+                    <li key={h}>{h}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </div>
-        )}
+        </Collapsible>
       </div>
     </aside>
   );

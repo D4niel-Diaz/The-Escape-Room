@@ -26,20 +26,20 @@ export function Keypad({ length, onSubmit }: KeypadProps) {
       <div
         aria-live="polite"
         aria-label={`Entered ${code.length} of ${length} digits`}
-        className="rounded-tile bg-night-950 py-3 text-center font-display text-3xl font-semibold tracking-[0.5em] text-lamp tabular-nums ring-1 ring-night-700"
+        className="rounded-sm bg-station py-3 text-center font-display text-3xl font-semibold tracking-[0.5em] text-orange tabular-nums ring-1 ring-line"
       >
         {code.padEnd(length, "•")}
       </div>
       <div className="grid grid-cols-3 gap-2">
         {["1", "2", "3", "4", "5", "6", "7", "8", "9"].map((d) => (
-          <Button key={d} variant="secondary" className="h-12 text-lg" onClick={() => press(d)}>
+          <Button key={d} variant="secondary" className="h-12 font-display text-lg" onClick={() => press(d)}>
             {d}
           </Button>
         ))}
         <Button variant="outline" className="h-12" onClick={() => setCode("")}>
           C
         </Button>
-        <Button variant="secondary" className="h-12 text-lg" onClick={() => press("0")}>
+        <Button variant="secondary" className="h-12 font-display text-lg" onClick={() => press("0")}>
           0
         </Button>
         <Button className="h-12" disabled={code.length !== length} onClick={submit}>
