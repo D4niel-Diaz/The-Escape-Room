@@ -1,7 +1,7 @@
 // ---------- IDs ----------
 export type ItemId = "uv-flashlight" | "fuse";
 export type ClueId = "desk-note" | "plaque-year" | "wire-order" | "door-code";
-export type PuzzleId = "keypad" | "wires" | "door-dial";
+export type PuzzleId = "keypad" | "wires" | "door-switches";
 export type FlagId = "power-on";
 export type HotspotId =
   | "poster"
@@ -14,11 +14,16 @@ export type HotspotId =
   | "door";
 
   // ---------- Rules ----------
-/** A prerequisite. Something must be true before the player can interact. */
-export type Condition =
+/**
+ * A prerequisite. Something must be true before the player can interact.
+ * `message` (optional) explains what's missing when THIS condition is the first one
+ * not met; otherwise the hotspot's `lockedMessage` is shown.
+ */
+export type Condition = (
   | { type: "clue"; id: ClueId }
   | { type: "puzzle"; id: PuzzleId }
-  | { type: "flag"; id: FlagId };
+  | { type: "flag"; id: FlagId }
+) & { message?: string };
 
 /** What the player receives. */
 export interface Reward {
@@ -44,7 +49,7 @@ export interface Clue {
   text: string;
 }
 
-export type PuzzleKind = "keypad" | "wires" | "dial";
+export type PuzzleKind = "keypad" | "wires" | "switches";
 
 export interface Puzzle {
   id: PuzzleId;
@@ -111,7 +116,7 @@ export interface Hint {
 
 // ---------- Runtime state ----------
 export type GameStatus = "idle" | "playing" | "won" | "lost";
-export type FeedbackType = "success" | "error" | "info";
+export type FeedbackType = "success" | "error" | "wrong" | "info"; // error = locked, wrong = bad answer/item
 
 export interface Feedback {
   id: number; // goes up each time, so the UI knows it's a NEW message
@@ -142,6 +147,6 @@ export type GameAction =
   | { type: "USE_ITEM_ON"; hotspotId: HotspotId }
   | { type: "SUBMIT_PUZZLE"; puzzleId: PuzzleId; answer: string }
   | { type: "USE_HINT" }
-  | { type: "TICK" }
+  | { type: "TICK"; seconds: number }
   | { type: "LOAD"; state: GameState }
   | { type: "RESTART" };

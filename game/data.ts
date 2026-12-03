@@ -6,6 +6,7 @@ import type {
 export const GAME_DURATION = 15 * 60; // seconds
 export const MAX_HINTS = 3;
 export const HINT_PENALTY = 30;       // seconds per hint
+export const WRONG_ANSWER_PENALTY = 10; // seconds per wrong puzzle answer (makes brute-forcing costly)
 export const LOW_TIME_WARNING = 2 * 60;
 
 // ---------- Items ----------
@@ -44,7 +45,7 @@ export const CLUES: Record<ClueId, Clue> = {
   "door-code": {
     id: "door-code",
     title: "Terminal message",
-    text: "EMERGENCY OVERRIDE CODE: 4 - 0 - 7",
+    text: "EMERGENCY OVERRIDE: switches UP · DOWN · UP · UP",
   },
 };
 
@@ -67,11 +68,11 @@ answer: "1987",
     reward: { items: ["fuse"] },
     successMessage: "Sparks fly and the cabinet opens. You found a spare fuse!",
   },
-  "door-dial": {
-    id: "door-dial",
+  "door-switches": {
+    id: "door-switches",
     title: "Door Override Dial",
-    kind: "dial",
-    answer: "407",
+    kind: "switches",
+    answer: "1011", // UP DOWN UP UP (1 = up)
     reward: {},
     successMessage: "The door hisses open. You're free!",
     winsGame: true,
@@ -101,7 +102,14 @@ export const HOTSPOTS: Hotspot[] = [
     name: "Locked Desk",
     position: { x: 21.7, y: 74.3, w: 38.6, h: 32.1 },
     description: "The top drawer has a 4-digit keypad lock.",
-    requires: [{ type: "clue", id: "desk-note" }],
+    requires: [
+      { type: "clue", id: "desk-note" },
+      {
+        type: "clue",
+        id: "plaque-year",
+        message: "The note says the code is the year the station was founded. Where would that be written?",
+      },
+    ],
     lockedMessage: "A keypad lock. You have no idea what the code is… yet.",
     puzzleId: "keypad",
   },
@@ -151,10 +159,17 @@ export const HOTSPOTS: Hotspot[] = [
     id: "door",
     name: "Exit Door",
     position: { x: 93.7, y: 52.7, w: 12.6, h: 79.7 },
-    description: "A heavy blast door with a 3-digit override dial.",
-    requires: [{ type: "flag", id: "power-on" }],
+    description: "A heavy blast door with four override switches.",
+    requires: [
+      { type: "flag", id: "power-on" },
+      {
+        type: "clue",
+        id: "door-code",
+        message: "The dial lights up, but you don't know the override code. Maybe a computer shows it.",
+      },
+    ],
     lockedMessage: "The door panel is dark. It needs power.",
-    puzzleId: "door-dial",
+    puzzleId: "door-switches",
   },
 ];
 
@@ -170,5 +185,5 @@ export const HINTS: Hint[] = [
   { text: "Match each wire color to the number written on the wall.", doneWhen: { type: "puzzle", id: "wires" } },
   { text: "Select the fuse, then click the fuse box.", doneWhen: { type: "flag", id: "power-on" } },
 { text: "Now that there's power, check the terminal.", doneWhen: { type: "clue", id: "door-code" } },
-  { text: "Enter the override code on the exit door.", doneWhen: { type: "puzzle", id: "door-dial" } },
+  { text: "Set the door switches to match the terminal message.", doneWhen: { type: "puzzle", id: "door-switches" } },
 ];

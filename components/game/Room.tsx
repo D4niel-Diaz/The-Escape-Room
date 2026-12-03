@@ -83,6 +83,15 @@ export function Room() {
           <ArtImage art={ART.room} sizes={ROOM_IMAGE_SIZES} priority />
           <RoomProps debug={debug.props} />
 
+          {/* Blackout layer: darkens the room until power returns, then flickers away */}
+          <div
+            aria-hidden
+            className={cn(
+              "pointer-events-none absolute inset-0 bg-navy/35",
+              state.flags.includes("power-on") ? "power-restored opacity-0" : "opacity-100",
+            )}
+          />
+
           {/* Low oxygen: red vignette breathing over the room */}
           <div
             aria-hidden
